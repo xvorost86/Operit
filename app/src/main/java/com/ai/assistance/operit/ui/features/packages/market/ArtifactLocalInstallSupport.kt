@@ -139,6 +139,16 @@ suspend fun installArtifactProjectVersion(
     version: ArtifactProjectVersionResponse,
     onProgress: MarketInstallProgressReporter = { _, _ -> }
 ) {
+    // Validate the selected version before downloading or removing an installed package.
+    resolveToolPkgApiCompatibility(version.type, version.apiVersion)?.let { incompatibility ->
+        throw IllegalArgumentException(
+            context.getString(
+                R.string.market_toolpkg_api_incompatible_message,
+                incompatibility.requiredApiVersion,
+                incompatibility.supportedApiVersions
+            )
+        )
+    }
     onProgress(MarketInstallStage.CHECKING_LOCAL, null)
     val installedSnapshots =
         withContext(Dispatchers.IO) {

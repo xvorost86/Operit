@@ -210,7 +210,7 @@ class OpenAiToolCallHistoryTest {
             ),
             placeholder
         )
-        assertTrue(placeholder.contains("不是用户取消"))
+        assertTrue(placeholder.contains("这不是用户取消"))
         assertEquals(4, messages.length())
     }
 

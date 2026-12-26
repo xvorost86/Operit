@@ -12,15 +12,19 @@
   <br>
   <a href="https://operit.app/"><img src="https://img.shields.io/badge/📖-User_Guide-blue.svg" alt="User Guide"></a>
   <a href="docs/doc-src/dev-core/CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-brightgreen.svg" alt="Contributions Welcome"></a>
+  <a href="https://x.com/OperitAI"><img src="https://img.shields.io/badge/X-%40OperitAI-black?logo=x" alt="X"></a>
 </div>
 
 <div align="center">
   <a href="https://trendshift.io/repositories/14027?utm_source=repository-badge&utm_medium=badge&utm_campaign=badge-repository-14027" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/14027" alt="AAswordman/Operit | Trendshift" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/14027?utm_source=trendshift-badge&utm_medium=badge&utm_campaign=badge-trendshift-14027" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14027/daily?language=Kotlin" alt="AAswordman/Operit | Trendshift Daily #1 (Kotlin)" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/14027?utm_source=trendshift-badge&utm_medium=badge&utm_campaign=badge-trendshift-14027" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14027/daily" alt="AAswordman/Operit | Trendshift Daily #2 (All Languages)" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/14027?utm_source=trendshift-badge&utm_medium=badge&utm_campaign=badge-trendshift-14027" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14027/weekly?language=Kotlin" alt="AAswordman/Operit | Trendshift Weekly #1 (Kotlin)" width="250" height="55"/></a>
   <a href="https://trendshift.io/repositories/14027?utm_source=trendshift-badge&utm_medium=badge&utm_campaign=badge-trendshift-14027" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14027/monthly?language=Kotlin" alt="AAswordman/Operit | Trendshift" width="250" height="55"/></a>
 </div>
 
 <div align="center">
-  <img src="docs/assets/readme/operit-ai-banner-en.webp" width="100%" alt="Operit AI - Android's most powerful, most feature-complete, and longest-running open-source AI Agent">
+  <img src="docs/assets/readme/operit-ai-banner-en.webp" width="100%" alt="Operit AI - AI Agent platform for Android">
 </div>
 
 ## 🚀 Operit 2: Operit's Cross-Platform Successor
@@ -33,7 +37,7 @@ This repository is Operit's Android edition. Operit 2 is a separate second-gener
 
 ## Introduction
 
-**Operit AI** is an open-source AI Agent platform for Android that supports cloud and local models, connecting them to Android system capabilities, terminals, browsers, files, and project workspaces to perform real tasks such as information retrieval, file processing, code development, and device automation through tool calling, workflows, and extensions such as ToolPkg, MCP, and Skills.
+**Operit AI** is a source-available AI Agent platform for Android that supports cloud and local models, connecting them to Android system capabilities, terminals, browsers, files, and project workspaces to perform real tasks such as information retrieval, file processing, code development, and device automation through tool calling, workflows, and extensions such as ToolPkg, MCP, and Skills.
 
 ## Highlights
 
@@ -198,7 +202,7 @@ Installation: Download the APK → Install and launch → Follow the setup flow 
 
 See the [Releases page](https://github.com/AAswordman/Operit/releases) for complete release notes.
 
-## Open Source and Collaboration
+## Contributing
 
 Contributions to Operit's scripts, extensions, documentation, and core features are welcome.
 
@@ -207,13 +211,17 @@ Contributions to Operit's scripts, extensions, documentation, and core features 
 - [Script Development Guide (Chinese)](docs/SCRIPT_DEV_GUIDE.md)
 - [ToolPkg Format Guide (Chinese)](docs/TOOLPKG_FORMAT_GUIDE.md)
 - Building requires the external `subpack.zip`, `jniLibs.zip`, and `libs.zip` archives and an initialized `terminal` submodule; the default local STT model is fetched and verified according to `app/config/stt-model-assets.properties`
-- Community: [QQ Group](https://qm.qq.com/q/Sa4fKEH7sO) | [Discord](https://discord.gg/YnV9MWurRF)
+- Community: [QQ Group](https://qm.qq.com/q/Sa4fKEH7sO) | [Discord](https://discord.gg/sWWErVxpD7)
 
 ### Contributors
 
 <a href="https://github.com/AAswordman/Operit/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=AAswordman/Operit" alt="Operit Contributors">
 </a>
+
+## Acknowledgements
+
+Thanks to [ChainReactors](https://chainreactors.ai) for providing free security testing support through its Open Source Guardian program and CYBER platform, which helped us review the security of the Operit marketplace and website.
 
 ## Support Development
 
@@ -226,7 +234,11 @@ If Operit is useful to you, you can voluntarily support ongoing development and 
 
 ## License
 
-The main code in this repository is licensed under [GNU LGPL v3 (LGPL-3.0-only)](https://spdx.org/licenses/LGPL-3.0-only.html). Tools, examples, templates, and third-party dependencies may use other licenses; refer to [LICENSE](LICENSE), the license files in their respective directories, and package metadata for their terms.
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE) applies to Operit's main code and accompanying documentation to the extent authorized by the copyright holders. Licensees may modify, commercialize and redistribute the work subject to the notice and redistribution requirements in Section 1. Anthropic and the other parties defined in Section 2 receive no license. Section 2(c) explains how independent users may choose tools and services for their own purposes.
+
+**The Operit logo and app icon are excluded from this license.** The copyright registration number for this artwork is `国作登字-2026-F-00271809`. When distributing a derivative, use your own branding and icon or obtain separate permission from the rights holder, unless applicable law allows the use without permission.
+
+Earlier releases retain their original terms. See the respective licenses and package metadata for tools, examples, templates, submodules and third-party materials.
 
 ## Star History
 

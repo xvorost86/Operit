@@ -24,10 +24,6 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.FileReader
-import com.itextpdf.text.Document
-import com.itextpdf.text.FontFactory
-import com.itextpdf.text.Paragraph
-import com.itextpdf.text.pdf.PdfWriter
 import kotlinx.coroutines.runBlocking
 import java.io.IOException
 
@@ -91,7 +87,9 @@ object DocumentConversionUtil {
             // Step 2: Check if the extracted text is meaningful. If not, trigger OCR.
             if (extractedText.trim().length > 20) { // Threshold for meaningful text
                 // Success with direct extraction
-                FileOutputStream(targetFile).bufferedWriter().use { it.write(extractedText) }
+                FileOutputStream(targetFile).bufferedWriter().use {
+                    it.write(stripNullCharacters(extractedText))
+                }
                 return true
             } else {
                 // Fallback to OCR
@@ -147,7 +145,7 @@ object DocumentConversionUtil {
 
             // Write the aggregated text to the target file
             FileOutputStream(targetFile).bufferedWriter().use { writer ->
-                writer.write(fullText.toString())
+                writer.write(stripNullCharacters(fullText.toString()))
             }
             return true
         } catch (e: Exception) {
@@ -362,6 +360,12 @@ object DocumentConversionUtil {
             targetExt: String
     ): Boolean {
         try {
+            // PDF layout needs block boundaries before the plain-text path collapses whitespace.
+            if (targetExt == "pdf") {
+                HtmlPdfWriter.write(sourceFile, targetFile)
+                return true
+            }
+
             val content = FileInputStream(sourceFile).bufferedReader().use { it.readText() }
 
             // Basic HTML tag removal
@@ -412,29 +416,6 @@ object DocumentConversionUtil {
 
                     // Save the document
                     FileOutputStream(targetFile).use { fos -> docx.write(fos) }
-                    return true
-                }
-                "pdf" -> {
-                    // Convert HTML to PDF using iText
-                    val document = Document()
-                    PdfWriter.getInstance(document, FileOutputStream(targetFile))
-                    document.open()
-
-                    // Add title based on the filename
-                    val titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 16f)
-                    document.add(Paragraph(sourceFile.nameWithoutExtension, titleFont))
-                    document.add(Paragraph(" ")) // Empty line
-
-                    // Parse the content for paragraphs and add them to the PDF
-                    val contentFont = FontFactory.getFont(FontFactory.HELVETICA, 12f)
-                    val contentParagraphs = textContent.split("\n\n")
-                    contentParagraphs.forEach { para ->
-                        if (para.trim().isNotEmpty()) {
-                            document.add(Paragraph(para, contentFont))
-                        }
-                    }
-
-                    document.close()
                     return true
                 }
                 else -> {
@@ -955,4 +936,13 @@ object DocumentConversionUtil {
         } while (current >= 0)
         return result.toString()
     }
+
+    /**
+     * 移除提取文本中的 U+0000。
+     *
+     * PDF 字体映射缺字时 PDFBox 会输出 NUL，SQLite 的 LENGTH/SUBSTR 会把 TEXT 在第一个 NUL
+     * 处截断，导致整段工具结果和后续回复在重新加载时消失。NUL 不携带任何可显示信息，
+     * 因此在写入提取结果前直接剔除。
+     */
+    internal fun stripNullCharacters(text: String): String = text.replace("\u0000", "")
 }

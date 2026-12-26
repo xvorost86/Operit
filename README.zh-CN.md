@@ -12,15 +12,19 @@
   <br>
   <a href="https://operit.app/"><img src="https://img.shields.io/badge/📖-用户指南-blue.svg" alt="用户指南"></a>
   <a href="docs/doc-src/dev-core/CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-brightgreen.svg" alt="欢迎贡献"></a>
+  <a href="https://x.com/OperitAI"><img src="https://img.shields.io/badge/X-%40OperitAI-black?logo=x" alt="X"></a>
 </div>
 
 <div align="center">
   <a href="https://trendshift.io/repositories/14027?utm_source=repository-badge&utm_medium=badge&utm_campaign=badge-repository-14027" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/14027" alt="AAswordman/Operit | Trendshift" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/14027?utm_source=trendshift-badge&utm_medium=badge&utm_campaign=badge-trendshift-14027" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14027/daily?language=Kotlin" alt="AAswordman/Operit | Trendshift Kotlin 日榜第 1" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/14027?utm_source=trendshift-badge&utm_medium=badge&utm_campaign=badge-trendshift-14027" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14027/daily" alt="AAswordman/Operit | Trendshift 全语言日榜第 2" width="250" height="55"/></a>
+  <a href="https://trendshift.io/repositories/14027?utm_source=trendshift-badge&utm_medium=badge&utm_campaign=badge-trendshift-14027" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14027/weekly?language=Kotlin" alt="AAswordman/Operit | Trendshift Kotlin 周榜第 1" width="250" height="55"/></a>
   <a href="https://trendshift.io/repositories/14027?utm_source=trendshift-badge&utm_medium=badge&utm_campaign=badge-trendshift-14027" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/14027/monthly?language=Kotlin" alt="AAswordman/Operit | Trendshift" width="250" height="55"/></a>
 </div>
 
 <div align="center">
-  <img src="docs/assets/readme/operit-ai-banner-zh-cn.webp" width="100%" alt="Operit AI - Android 史上最强大、功能最完整、持续迭代最久的开源 AI Agent">
+  <img src="docs/assets/readme/operit-ai-banner-zh-cn.webp" width="100%" alt="Operit AI - Android AI Agent 平台">
 </div>
 
 ## 🚀 Operit 2：Operit 的跨平台后续版本
@@ -33,7 +37,7 @@
 
 ## 项目简介
 
-**Operit AI** 是一个运行在 Android 上的开源 AI Agent 平台，支持接入云端或本地模型，并将模型与 Android 系统、终端、浏览器、文件和项目工作区连接起来，通过工具调用、工作流以及 ToolPkg、MCP、Skill 等扩展能力，完成信息检索、文件处理、代码开发和设备自动化等实际任务。
+**Operit AI** 是一款面向 Android、公开源代码的 AI Agent 平台，支持接入云端或本地模型，并将模型与 Android 系统、终端、浏览器、文件和项目工作区连接起来，通过工具调用、工作流以及 ToolPkg、MCP、Skill 等扩展能力，完成信息检索、文件处理、代码开发和设备自动化等实际任务。
 
 ## 核心特点
 
@@ -197,7 +201,7 @@
 
 完整更新内容请查看 [Releases 页面](https://github.com/AAswordman/Operit/releases)。
 
-## 开源共创
+## 参与贡献
 
 欢迎参与 Operit 的脚本、扩展、文档和核心功能开发。
 
@@ -206,13 +210,17 @@
 - [脚本开发指南](docs/SCRIPT_DEV_GUIDE.md)
 - [ToolPkg 格式指南](docs/TOOLPKG_FORMAT_GUIDE.md)
 - 构建项目需准备 `subpack.zip`、`jniLibs.zip` 和 `libs.zip` 三份外部依赖归档，并初始化 `terminal` 子模块；默认本地 STT 模型会按照 `app/config/stt-model-assets.properties` 自动获取并校验
-- 社区讨论：[QQ群](https://qm.qq.com/q/Sa4fKEH7sO) | [Discord](https://discord.gg/YnV9MWurRF)
+- 社区讨论：[QQ群](https://qm.qq.com/q/Sa4fKEH7sO) | [Discord](https://discord.gg/sWWErVxpD7)
 
 ### 贡献者
 
 <a href="https://github.com/AAswordman/Operit/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=AAswordman/Operit" alt="Operit 贡献者">
 </a>
+
+## 致谢
+
+感谢 [ChainReactors](https://chainreactors.ai) 通过其开源守护者计划，为 Operit 提供免费的 CYBER 平台安全测试支持，帮助我们排查插件市场与官网的安全问题。
 
 ## 支持开发
 
@@ -221,11 +229,15 @@
 - 海外支持：[Patreon](https://www.patreon.com/c/aaswordsman)
 - 境内支持：[爱发电](https://afdian.com/a/aaswordsman)
 - 赞助完全自愿，不与任何功能、额度、更新、答疑或其他权益挂钩
-- 不赞助不会影响正常使用、获取更新或访问开源代码
+- 不赞助不会影响正常使用、获取更新或访问源代码
 
 ## 许可证
 
-仓库主体代码采用 [GNU LGPL v3（LGPL-3.0-only）](https://spdx.org/licenses/LGPL-3.0-only.html)。仓库中的工具、示例、模板和第三方依赖可能采用其他许可证，具体条款以 [LICENSE](LICENSE)、对应目录中的许可证文件和包元数据为准。
+Operit 主体代码及配套文档在权利人授权范围内采用 [MIT + NO CLAUDE（MITNC-1.0）](LICENSE)。获授权的用户可以修改、商用和再分发作品，并须按第 1 条保留版权声明、许可声明和第 2 条的排除条款。本许可不向 Anthropic 及第 2 条定义的其他被排除方授予任何权利。第 2(c) 条说明了独立用户如何为自身目的选择工具和服务。
+
+**Operit Logo（应用图标）不在上述授权范围内。** 该图案是已办理著作权登记的美术作品，登记号为 `国作登字-2026-F-00271809`。发布衍生版本时，请换用自己的标识和图标，或另行取得权利人的许可。法律允许无需许可的使用不受影响。
+
+历史版本保留原有许可。工具、示例、模板、子模块和第三方材料的授权以各自的许可证和包元数据为准。
 
 ## Star History
 

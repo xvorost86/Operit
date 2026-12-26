@@ -1,15 +1,14 @@
+"use strict";
 /* METADATA
 {
   "name": "siliconflow_draw",
   "display_name": {
     "zh": "硅基流动绘图",
-    "en": "SiliconFlow Draw",
-    "ru": "Рисование SiliconFlow"
+    "en": "SiliconFlow Draw"
   },
   "description": {
-    "zh": "使用 SiliconFlow 官方图像与视频接口生成图片和视频。图片走 /v1/images/generations，视频走 /v1/video/submit + /v1/video/status；生成结果会立即下载到本地，避免官方临时链接过期。",
-    "en": "Generate images and videos with SiliconFlow official image and video APIs. Images use /v1/images/generations; videos use /v1/video/submit + /v1/video/status. Generated assets are downloaded locally immediately before temporary URLs expire.",
-    "ru": "Генерирует изображения и видео через официальные API изображений и видео SiliconFlow. Изображения — /v1/images/generations, видео — /v1/video/submit + /v1/video/status. Результаты сразу скачиваются локально, пока временные ссылки не истекли."
+    "zh": "使用 SiliconFlow 官方图像与视频接口生成图片和视频。图片默认走 /v1/images/generations；传入 image_urls 或 image_paths 时走图生图（本地图转 data URI）。视频走 /v1/video/submit + /v1/video/status。生成结果会立即下载到本地。",
+    "en": "Generate images and videos with SiliconFlow official APIs. Images default to /v1/images/generations; image-to-image uses image_urls or local image_paths (local files become data URIs). Videos use /v1/video/submit + /v1/video/status. Generated assets are downloaded locally immediately."
   },
   "category": "Draw",
   "env": [
@@ -17,8 +16,7 @@
       "name": "SILICONFLOW_API_KEY",
       "description": {
         "zh": "SiliconFlow API Key（必填）",
-        "en": "SiliconFlow API key (required)",
-        "ru": "Ключ API SiliconFlow (обязательно)"
+        "en": "SiliconFlow API key (required)"
       },
       "required": true
     },
@@ -26,8 +24,7 @@
       "name": "SILICONFLOW_API_BASE_URL",
       "description": {
         "zh": "SiliconFlow API Base URL（可选，不填默认 https://api.siliconflow.cn ）",
-        "en": "SiliconFlow API base URL (optional; defaults to https://api.siliconflow.cn)",
-        "ru": "Базовый URL API SiliconFlow (необязательно; по умолчанию https://api.siliconflow.cn)"
+        "en": "SiliconFlow API base URL (optional; defaults to https://api.siliconflow.cn)"
       },
       "required": false
     },
@@ -35,8 +32,7 @@
       "name": "SILICONFLOW_IMAGE_MODEL",
       "description": {
         "zh": "默认生图模型（可选；例如 Kwai-Kolors/Kolors、Qwen/Qwen-Image）",
-        "en": "Default image model (optional), e.g. Kwai-Kolors/Kolors or Qwen/Qwen-Image",
-        "ru": "Модель изображений по умолчанию (необязательно), например Kwai-Kolors/Kolors или Qwen/Qwen-Image"
+        "en": "Default image model (optional), e.g. Kwai-Kolors/Kolors or Qwen/Qwen-Image"
       },
       "required": false
     },
@@ -44,8 +40,7 @@
       "name": "SILICONFLOW_VIDEO_MODEL",
       "description": {
         "zh": "默认生视频模型（可选；例如 Wan-AI/Wan2.2-T2V-A14B 或 Wan-AI/Wan2.2-I2V-A14B）",
-        "en": "Default video model (optional), e.g. Wan-AI/Wan2.2-T2V-A14B or Wan-AI/Wan2.2-I2V-A14B",
-        "ru": "Модель видео по умолчанию (необязательно), например Wan-AI/Wan2.2-T2V-A14B или Wan-AI/Wan2.2-I2V-A14B"
+        "en": "Default video model (optional), e.g. Wan-AI/Wan2.2-T2V-A14B or Wan-AI/Wan2.2-I2V-A14B"
       },
       "required": false
     }
@@ -54,56 +49,48 @@
     {
       "name": "draw_image",
       "description": {
-        "zh": "调用 SiliconFlow 官方图片生成接口生图，下载到本地并返回 Markdown 图片提示。",
-        "en": "Generate images with SiliconFlow official image API, download locally, and return Markdown image hints.",
-        "ru": "Генерирует изображения через официальный API изображений SiliconFlow, скачивает их локально и возвращает подсказки изображений в Markdown."
+        "zh": "调用 SiliconFlow 官方图片接口生图或图生图。传入 image_urls 或 image_paths 时走参考图编辑；本地图转 data URI。下载到本地并返回 Markdown 图片提示。",
+        "en": "Generate or edit images with SiliconFlow. Pass image_urls or image_paths for image-to-image; local files are sent as data URIs. Downloads locally and returns Markdown image hints."
       },
       "parameters": [
-        { "name": "prompt", "description": { "zh": "生图提示词", "en": "Image prompt", "ru": "Промпт для генерации изображения" }, "type": "string", "required": true },
-        { "name": "model", "description": { "zh": "模型名；不传则优先取 SILICONFLOW_IMAGE_MODEL，再取默认值 Kwai-Kolors/Kolors", "en": "Model name; falls back to SILICONFLOW_IMAGE_MODEL, then Kwai-Kolors/Kolors", "ru": "Название модели; если не указано, берётся SILICONFLOW_IMAGE_MODEL, затем Kwai-Kolors/Kolors" }, "type": "string", "required": false },
-        { "name": "image_size", "description": { "zh": "图片尺寸，例如 1024x1024；未传时默认 1024x1024", "en": "Image size, e.g. 1024x1024; defaults to 1024x1024", "ru": "Размер изображения, например 1024x1024; по умолчанию 1024x1024" }, "type": "string", "required": false },
-        { "name": "negative_prompt", "description": { "zh": "负面提示词（可选）", "en": "Negative prompt (optional)", "ru": "Негативный промпт (необязательно)" }, "type": "string", "required": false },
-        { "name": "batch_size", "description": { "zh": "一次生成多少张图（可选）", "en": "Number of images to generate (optional)", "ru": "Сколько изображений генерировать (необязательно)" }, "type": "number", "required": false },
-        { "name": "num_inference_steps", "description": { "zh": "推理步数（可选）", "en": "Inference steps (optional)", "ru": "Количество шагов инференса (необязательно)" }, "type": "number", "required": false },
-        { "name": "guidance_scale", "description": { "zh": "提示词引导强度（可选）", "en": "Guidance scale (optional)", "ru": "Сила следования промпту (необязательно)" }, "type": "number", "required": false },
-        { "name": "seed", "description": { "zh": "随机种子（可选）", "en": "Seed (optional)", "ru": "Сид (необязательно)" }, "type": "number", "required": false },
-        { "name": "file_name", "description": { "zh": "本地保存文件名（不含扩展名）", "en": "Local output filename without extension", "ru": "Имя локального выходного файла без расширения" }, "type": "string", "required": false },
-        { "name": "api_base_url", "description": { "zh": "自定义 API Base URL（可选）", "en": "Custom API base URL (optional)", "ru": "Свой базовый URL API (необязательно)" }, "type": "string", "required": false }
+        { "name": "prompt", "description": { "zh": "生图或编辑提示词", "en": "Image prompt" }, "type": "string", "required": true },
+        { "name": "model", "description": { "zh": "模型名；不传则优先取 SILICONFLOW_IMAGE_MODEL。有参考图且未传 model 时默认 Qwen/Qwen-Image-Edit，否则 Kwai-Kolors/Kolors", "en": "Model name; falls back to SILICONFLOW_IMAGE_MODEL. With reference images and no model, defaults to Qwen/Qwen-Image-Edit, otherwise Kwai-Kolors/Kolors" }, "type": "string", "required": false },
+        { "name": "image_size", "description": { "zh": "图片尺寸，例如 1024x1024；未传时默认 1024x1024。Qwen 图像编辑模型不支持此参数", "en": "Image size, e.g. 1024x1024; defaults to 1024x1024. Qwen image-edit models do not support this parameter" }, "type": "string", "required": false },
+        { "name": "negative_prompt", "description": { "zh": "负面提示词（可选）", "en": "Negative prompt (optional)" }, "type": "string", "required": false },
+        { "name": "batch_size", "description": { "zh": "一次生成多少张图（可选）", "en": "Number of images to generate (optional)" }, "type": "number", "required": false },
+        { "name": "num_inference_steps", "description": { "zh": "推理步数（可选）", "en": "Inference steps (optional)" }, "type": "number", "required": false },
+        { "name": "guidance_scale", "description": { "zh": "提示词引导强度（可选）", "en": "Guidance scale (optional)" }, "type": "number", "required": false },
+        { "name": "seed", "description": { "zh": "随机种子（可选）", "en": "Seed (optional)" }, "type": "number", "required": false },
+        { "name": "image_urls", "description": { "zh": "参考图公网 URL 数组（可选；图生图用）。支持字符串数组、JSON 字符串或逗号分隔字符串", "en": "Public reference image URLs for image-to-image (optional). Accepts a string array, JSON string, or comma-separated string." }, "type": "array", "required": false },
+        { "name": "image_paths", "description": { "zh": "参考图本地路径数组（可选；图生图用，会转成 data URI）", "en": "Local reference image paths for image-to-image (optional; converted to data URIs)" }, "type": "array", "required": false },
+        { "name": "file_name", "description": { "zh": "本地保存文件名（不含扩展名）", "en": "Local output filename without extension" }, "type": "string", "required": false },
+        { "name": "api_base_url", "description": { "zh": "自定义 API Base URL（可选）", "en": "Custom API base URL (optional)" }, "type": "string", "required": false }
       ]
     },
     {
       "name": "draw_video",
       "description": {
         "zh": "调用 SiliconFlow 官方视频生成接口生视频，轮询状态，下载到本地并返回本地视频链接提示。",
-        "en": "Generate videos with SiliconFlow official video API, poll status, download locally, and return local video link hints.",
-        "ru": "Генерирует видео через официальный API видео SiliconFlow, опрашивает статус, скачивает результат локально и возвращает подсказки со ссылкой на локальное видео."
+        "en": "Generate videos with SiliconFlow official video API, poll status, download locally, and return local video link hints."
       },
       "parameters": [
-        { "name": "prompt", "description": { "zh": "生视频提示词", "en": "Video prompt", "ru": "Промпт для генерации видео" }, "type": "string", "required": true },
-        { "name": "model", "description": { "zh": "模型名；不传则优先取 SILICONFLOW_VIDEO_MODEL，若传了 image_url/image_path 默认走 Wan-AI/Wan2.2-I2V-A14B，否则默认 Wan-AI/Wan2.2-T2V-A14B", "en": "Model name; falls back to SILICONFLOW_VIDEO_MODEL. If image_url/image_path is provided, defaults to Wan-AI/Wan2.2-I2V-A14B; otherwise Wan-AI/Wan2.2-T2V-A14B", "ru": "Название модели; если не указано, берётся SILICONFLOW_VIDEO_MODEL. Если передан image_url/image_path, по умолчанию используется Wan-AI/Wan2.2-I2V-A14B, иначе Wan-AI/Wan2.2-T2V-A14B" }, "type": "string", "required": false },
-        { "name": "image_size", "description": { "zh": "视频尺寸，可选 1280x720、720x1280、960x960；默认 1280x720", "en": "Video size: 1280x720, 720x1280, or 960x960; defaults to 1280x720", "ru": "Размер видео: 1280x720, 720x1280 или 960x960; по умолчанию 1280x720" }, "type": "string", "required": false },
-        { "name": "negative_prompt", "description": { "zh": "负面提示词（可选）", "en": "Negative prompt (optional)", "ru": "Негативный промпт (необязательно)" }, "type": "string", "required": false },
-        { "name": "image_url", "description": { "zh": "图生视频输入图 URL（可选）", "en": "Input image URL for image-to-video (optional)", "ru": "URL входного изображения для генерации видео по изображению (необязательно)" }, "type": "string", "required": false },
-        { "name": "image_path", "description": { "zh": "图生视频输入图本地路径（可选，会转成 data URL 上传）", "en": "Local input image path for image-to-video (optional; converted to data URL)", "ru": "Локальный путь к входному изображению для генерации видео по изображению (необязательно; преобразуется в data URL)" }, "type": "string", "required": false },
-        { "name": "seed", "description": { "zh": "随机种子（可选）", "en": "Seed (optional)", "ru": "Сид (необязательно)" }, "type": "number", "required": false },
-        { "name": "file_name", "description": { "zh": "本地保存文件名（不含扩展名）", "en": "Local output filename without extension", "ru": "Имя локального выходного файла без расширения" }, "type": "string", "required": false },
-        { "name": "api_base_url", "description": { "zh": "自定义 API Base URL（可选）", "en": "Custom API base URL (optional)", "ru": "Свой базовый URL API (необязательно)" }, "type": "string", "required": false },
-        { "name": "poll_interval_ms", "description": { "zh": "轮询间隔毫秒数，默认 5000", "en": "Polling interval in ms, default 5000", "ru": "Интервал опроса в миллисекундах, по умолчанию 5000" }, "type": "number", "required": false },
-        { "name": "max_wait_time_ms", "description": { "zh": "最大等待毫秒数，默认 600000", "en": "Maximum wait time in ms, default 600000", "ru": "Максимальное время ожидания в миллисекундах, по умолчанию 600000" }, "type": "number", "required": false }
+        { "name": "prompt", "description": { "zh": "生视频提示词", "en": "Video prompt" }, "type": "string", "required": true },
+        { "name": "model", "description": { "zh": "模型名；不传则优先取 SILICONFLOW_VIDEO_MODEL，若传了 image_url/image_path 默认走 Wan-AI/Wan2.2-I2V-A14B，否则默认 Wan-AI/Wan2.2-T2V-A14B", "en": "Model name; falls back to SILICONFLOW_VIDEO_MODEL. If image_url/image_path is provided, defaults to Wan-AI/Wan2.2-I2V-A14B; otherwise Wan-AI/Wan2.2-T2V-A14B" }, "type": "string", "required": false },
+        { "name": "image_size", "description": { "zh": "视频尺寸，可选 1280x720、720x1280、960x960；默认 1280x720", "en": "Video size: 1280x720, 720x1280, or 960x960; defaults to 1280x720" }, "type": "string", "required": false },
+        { "name": "negative_prompt", "description": { "zh": "负面提示词（可选）", "en": "Negative prompt (optional)" }, "type": "string", "required": false },
+        { "name": "image_url", "description": { "zh": "图生视频输入图 URL（可选）", "en": "Input image URL for image-to-video (optional)" }, "type": "string", "required": false },
+        { "name": "image_path", "description": { "zh": "图生视频输入图本地路径（可选，会转成 data URL 上传）", "en": "Local input image path for image-to-video (optional; converted to data URL)" }, "type": "string", "required": false },
+        { "name": "seed", "description": { "zh": "随机种子（可选）", "en": "Seed (optional)" }, "type": "number", "required": false },
+        { "name": "file_name", "description": { "zh": "本地保存文件名（不含扩展名）", "en": "Local output filename without extension" }, "type": "string", "required": false },
+        { "name": "api_base_url", "description": { "zh": "自定义 API Base URL（可选）", "en": "Custom API base URL (optional)" }, "type": "string", "required": false },
+        { "name": "poll_interval_ms", "description": { "zh": "轮询间隔毫秒数，默认 5000", "en": "Polling interval in ms, default 5000" }, "type": "number", "required": false },
+        { "name": "max_wait_time_ms", "description": { "zh": "最大等待毫秒数，默认 600000", "en": "Maximum wait time in ms, default 600000" }, "type": "number", "required": false }
       ]
     }
   ]
 }*/
 /// <reference path="./types/index.d.ts" />
 const siliconflowDraw = (function () {
-    function localizedText(zhText, ruText, enText) {
-        const langBase = getLang().toLowerCase().split("-")[0];
-        if (langBase === "zh")
-            return zhText;
-        if (langBase === "ru")
-            return ruText;
-        return enText;
-    }
     const HTTP_TIMEOUT_MS = 600000;
     const client = OkHttp.newBuilder()
         .connectTimeout(HTTP_TIMEOUT_MS)
@@ -112,6 +99,7 @@ const siliconflowDraw = (function () {
         .build();
     const DEFAULT_API_BASE_URL = "https://api.siliconflow.cn";
     const DEFAULT_IMAGE_MODEL = "Kwai-Kolors/Kolors";
+    const DEFAULT_IMAGE_EDIT_MODEL = "Qwen/Qwen-Image-Edit";
     const DEFAULT_IMAGE_SIZE = "1024x1024";
     const DEFAULT_VIDEO_TEXT_MODEL = "Wan-AI/Wan2.2-T2V-A14B";
     const DEFAULT_VIDEO_IMAGE_MODEL = "Wan-AI/Wan2.2-I2V-A14B";
@@ -126,7 +114,7 @@ const siliconflowDraw = (function () {
     function getApiKey() {
         const apiKey = getEnv("SILICONFLOW_API_KEY");
         if (!apiKey) {
-            throw new Error(localizedText("SILICONFLOW_API_KEY 未配置，请先在环境变量中设置硅基流动 API Key。", "SILICONFLOW_API_KEY не настроен — сначала укажите ключ API SiliconFlow в переменных окружения.", "SILICONFLOW_API_KEY is not set — configure the SiliconFlow API key in the environment variables first."));
+            throw new Error("SILICONFLOW_API_KEY 未配置，请先在环境变量中设置硅基流动 API Key。");
         }
         return apiKey;
     }
@@ -222,7 +210,7 @@ const siliconflowDraw = (function () {
             return undefined;
         const numberValue = Number(value);
         if (!Number.isFinite(numberValue) || numberValue <= 0) {
-            throw new Error(localizedText(`${fieldName} 必须是正整数。`, `Параметр ${fieldName} должен быть положительным целым числом.`, `${fieldName} must be a positive integer.`));
+            throw new Error(`${fieldName} 必须是正整数。`);
         }
         return Math.floor(numberValue);
     }
@@ -231,7 +219,7 @@ const siliconflowDraw = (function () {
             return undefined;
         const numberValue = Number(value);
         if (!Number.isFinite(numberValue)) {
-            throw new Error(localizedText(`${fieldName} 必须是有效数字。`, `Параметр ${fieldName} должен быть допустимым числом.`, `${fieldName} must be a valid number.`));
+            throw new Error(`${fieldName} 必须是有效数字。`);
         }
         return numberValue;
     }
@@ -240,9 +228,46 @@ const siliconflowDraw = (function () {
             return undefined;
         const numberValue = Number(value);
         if (!Number.isFinite(numberValue)) {
-            throw new Error(localizedText("seed 必须是有效数字。", "Параметр seed должен быть допустимым числом.", "seed must be a valid number."));
+            throw new Error("seed 必须是有效数字。");
         }
         return Math.floor(numberValue);
+    }
+    function parseStringList(value, fieldName) {
+        if (value === undefined || value === null || value === "") {
+            return [];
+        }
+        if (Array.isArray(value)) {
+            return value.map(item => String(item || "").trim()).filter(item => item.length > 0);
+        }
+        if (typeof value === "string") {
+            const trimmed = value.trim();
+            if (!trimmed)
+                return [];
+            try {
+                const parsed = JSON.parse(trimmed);
+                if (Array.isArray(parsed)) {
+                    return parsed.map(item => String(item || "").trim()).filter(item => item.length > 0);
+                }
+            }
+            catch {
+                // ignore and try comma-separated parsing
+            }
+            return trimmed.split(",").map(item => item.trim()).filter(item => item.length > 0);
+        }
+        throw new Error(`${fieldName} 必须是字符串数组、JSON 字符串或逗号分隔字符串。`);
+    }
+    async function resolveImageReferences(imageUrls, imagePaths) {
+        const resolvedUrls = parseStringList(imageUrls, "image_urls");
+        const resolvedPaths = parseStringList(imagePaths, "image_paths");
+        for (const url of resolvedUrls) {
+            if (!isProbablyUrl(url) && !String(url).toLowerCase().startsWith("data:image/")) {
+                throw new Error(`image_urls 中包含无效链接: ${url}`);
+            }
+        }
+        for (const filePath of resolvedPaths) {
+            resolvedUrls.push(await readLocalImageAsDataUrl(filePath));
+        }
+        return resolvedUrls;
     }
     function normalizeImageSize(imageSize, model) {
         const trimmedModel = String(model || "").trim().toLowerCase();
@@ -250,14 +275,14 @@ const siliconflowDraw = (function () {
         const isQwenEditModel = trimmedModel.startsWith("qwen/qwen-image-edit");
         if (isQwenEditModel) {
             if (rawSize) {
-                throw new Error(localizedText("当前模型为 Qwen 图像编辑模型，官方文档标注不支持 image_size 参数，请去掉 image_size。", "Текущая модель — Qwen для редактирования изображений; по официальной документации параметр image_size не поддерживается, уберите image_size.", "The current model is a Qwen image editing model; the official documentation states that image_size is not supported, so remove image_size."));
+                throw new Error("当前模型为 Qwen 图像编辑模型，官方文档标注不支持 image_size 参数，请去掉 image_size。");
             }
             return undefined;
         }
         if (!rawSize)
             return DEFAULT_IMAGE_SIZE;
         if (!/^\d+x\d+$/i.test(rawSize)) {
-            throw new Error(localizedText("image_size 格式必须是 widthxheight，例如 1024x1024。", "Формат image_size — widthxheight, например 1024x1024.", "image_size must be in the widthxheight format, for example 1024x1024."));
+            throw new Error("image_size 格式必须是 widthxheight，例如 1024x1024。");
         }
         return rawSize.toLowerCase();
     }
@@ -266,7 +291,7 @@ const siliconflowDraw = (function () {
         if (!rawSize)
             return DEFAULT_VIDEO_SIZE;
         if (!VIDEO_SIZE_OPTIONS.includes(rawSize)) {
-            throw new Error(localizedText(`image_size 仅支持 ${VIDEO_SIZE_OPTIONS.join("、")}。`, `Параметр image_size поддерживает только ${VIDEO_SIZE_OPTIONS.join(", ")}.`, `image_size supports only ${VIDEO_SIZE_OPTIONS.join(", ")}.`));
+            throw new Error(`image_size 仅支持 ${VIDEO_SIZE_OPTIONS.join("、")}。`);
         }
         return rawSize;
     }
@@ -290,16 +315,16 @@ const siliconflowDraw = (function () {
     async function readLocalImageAsDataUrl(filePath) {
         const trimmedPath = String(filePath || "").trim();
         if (!trimmedPath) {
-            throw new Error(localizedText("image_path 不能为空。", "Параметр image_path не может быть пустым.", "image_path cannot be empty."));
+            throw new Error("image_path 不能为空。");
         }
         const existsResult = await Tools.Files.exists(trimmedPath);
         if (!existsResult.exists) {
-            throw new Error(localizedText(`本地图片不存在: ${trimmedPath}`, `Локальное изображение не найдено: ${trimmedPath}`, `Local image not found: ${trimmedPath}`));
+            throw new Error(`本地图片不存在: ${trimmedPath}`);
         }
         const binaryResult = await Tools.Files.readBinary(trimmedPath);
         const base64Content = binaryResult && binaryResult.contentBase64 ? String(binaryResult.contentBase64).trim() : "";
         if (!base64Content) {
-            throw new Error(localizedText(`读取本地图片失败: ${trimmedPath}`, `Не удалось прочитать локальное изображение: ${trimmedPath}`, `Failed to read the local image: ${trimmedPath}`));
+            throw new Error(`读取本地图片失败: ${trimmedPath}`);
         }
         return `data:${guessMimeTypeFromPath(trimmedPath)};base64,${base64Content}`;
     }
@@ -307,11 +332,11 @@ const siliconflowDraw = (function () {
         const trimmedUrl = String(imageUrl || "").trim();
         const trimmedPath = String(imagePath || "").trim();
         if (trimmedUrl && trimmedPath) {
-            throw new Error(localizedText("image_url 和 image_path 只能二选一，请不要同时传。", "Параметры image_url и image_path взаимоисключающие — не передавайте их одновременно.", "image_url and image_path are mutually exclusive — do not pass both."));
+            throw new Error("image_url 和 image_path 只能二选一，请不要同时传。");
         }
         if (trimmedUrl) {
             if (!isProbablyUrl(trimmedUrl)) {
-                throw new Error(localizedText("image_url 必须是 http 或 https 链接。", "Параметр image_url должен быть ссылкой http или https.", "image_url must be an http or https link."));
+                throw new Error("image_url 必须是 http 或 https 链接。");
             }
             return trimmedUrl;
         }
@@ -340,19 +365,26 @@ const siliconflowDraw = (function () {
             return JSON.parse(response.content);
         }
         catch (error) {
-            throw new Error(localizedText(`解析响应 JSON 失败: ${getErrorMessage(error)}`, `Не удалось разобрать JSON ответа: ${getErrorMessage(error)}`, `Failed to parse the response JSON: ${getErrorMessage(error)}`));
+            throw new Error(`解析响应 JSON 失败: ${getErrorMessage(error)}`);
         }
     }
     async function callImageApi(params) {
         const apiBaseUrl = getApiBaseUrl(params.api_base_url);
         const endpoint = getImageEndpoint(apiBaseUrl);
+        const references = await resolveImageReferences(params.image_urls, params.image_paths);
         const modelFromParam = String(params.model || "").trim();
         const modelFromEnv = String(getEnv("SILICONFLOW_IMAGE_MODEL") || "").trim();
-        const effectiveModel = modelFromParam || modelFromEnv || DEFAULT_IMAGE_MODEL;
+        const effectiveModel = modelFromParam || modelFromEnv || (references.length > 0 ? DEFAULT_IMAGE_EDIT_MODEL : DEFAULT_IMAGE_MODEL);
         const body = {
             model: effectiveModel,
             prompt: String(params.prompt || "").trim()
         };
+        if (references.length === 1) {
+            body.image = references[0];
+        }
+        else if (references.length > 1) {
+            body.image = references;
+        }
         const imageSize = normalizeImageSize(params.image_size, effectiveModel);
         if (imageSize)
             body.image_size = imageSize;
@@ -377,12 +409,13 @@ const siliconflowDraw = (function () {
             .map(item => item && item.url ? String(item.url).trim() : "")
             .filter(item => item.length > 0);
         if (imageUrls.length === 0) {
-            throw new Error(localizedText("图片接口返回中未找到 images[].url，请检查模型与参数是否匹配。", "В ответе API изображений не найден images[].url — проверьте, подходят ли модель и параметры.", "No images[].url found in the image API response — check that the model and parameters match."));
+            throw new Error("图片接口返回中未找到 images[].url，请检查模型与参数是否匹配。");
         }
         return {
             effective_model: effectiveModel,
             image_urls: imageUrls,
-            seed: parsed && parsed.seed !== undefined ? parsed.seed : (seed !== undefined ? seed : null)
+            seed: parsed && parsed.seed !== undefined ? parsed.seed : (seed !== undefined ? seed : null),
+            reference_count: references.length
         };
     }
     async function createVideoTask(params, imageInput) {
@@ -393,7 +426,7 @@ const siliconflowDraw = (function () {
         const defaultVideoModel = imageInput ? DEFAULT_VIDEO_IMAGE_MODEL : DEFAULT_VIDEO_TEXT_MODEL;
         const effectiveModel = modelFromParam || modelFromEnv || defaultVideoModel;
         if (effectiveModel === DEFAULT_VIDEO_IMAGE_MODEL && !imageInput) {
-            throw new Error(localizedText(`当前模型 ${DEFAULT_VIDEO_IMAGE_MODEL} 为图生视频模型，必须传 image_url 或 image_path。`, `Текущая модель ${DEFAULT_VIDEO_IMAGE_MODEL} — модель генерации видео по изображению, нужно передать image_url или image_path.`, `The current model ${DEFAULT_VIDEO_IMAGE_MODEL} is an image-to-video model, so image_url or image_path is required.`));
+            throw new Error(`当前模型 ${DEFAULT_VIDEO_IMAGE_MODEL} 为图生视频模型，必须传 image_url 或 image_path。`);
         }
         const body = {
             model: effectiveModel,
@@ -411,7 +444,7 @@ const siliconflowDraw = (function () {
         const parsed = await executeJsonRequest(endpoint, body);
         const requestId = parsed && parsed.requestId ? String(parsed.requestId).trim() : "";
         if (!requestId) {
-            throw new Error(localizedText("视频接口返回中未找到 requestId。", "В ответе API видео не найден requestId.", "No requestId found in the video API response."));
+            throw new Error("视频接口返回中未找到 requestId。");
         }
         return {
             api_base_url: apiBaseUrl,
@@ -441,7 +474,7 @@ const siliconflowDraw = (function () {
     async function draw_image(params) {
         const prompt = String(params && params.prompt ? params.prompt : "").trim();
         if (!prompt) {
-            throw new Error(localizedText("prompt 不能为空。", "Параметр prompt не может быть пустым.", "prompt cannot be empty."));
+            throw new Error("prompt 不能为空。");
         }
         await ensureDirectories();
         const apiResult = await callImageApi(params);
@@ -454,20 +487,23 @@ const siliconflowDraw = (function () {
             const filePath = `${DRAWS_DIR}/${baseName}${suffix}.${extension}`;
             const downloadResult = await Tools.Files.download(imageUrl, filePath);
             if (!downloadResult.successful) {
-                throw new Error(localizedText(`下载图片失败: ${downloadResult.details}`, `Не удалось скачать изображение: ${downloadResult.details}`, `Failed to download the image: ${downloadResult.details}`));
+                throw new Error(`下载图片失败: ${downloadResult.details}`);
             }
             const fileUri = `file://${filePath}`;
             files.push({
                 file_path: filePath,
                 file_uri: fileUri,
-                markdown: localizedText(`![AI生成的图片${apiResult.image_urls.length > 1 ? ` ${index + 1}` : ""}](${fileUri})`, `![Изображение, созданное ИИ${apiResult.image_urls.length > 1 ? ` ${index + 1}` : ""}](${fileUri})`, `![AI-generated image${apiResult.image_urls.length > 1 ? ` ${index + 1}` : ""}](${fileUri})`)
+                markdown: `![AI生成的图片${apiResult.image_urls.length > 1 ? ` ${index + 1}` : ""}](${fileUri})`
             });
         }
         const hintLines = [];
-        hintLines.push(localizedText(`图片已生成并下载到 ${DRAWS_DIR}。`, `Изображения созданы и скачаны в ${DRAWS_DIR}.`, `The images were generated and downloaded to ${DRAWS_DIR}.`));
-        hintLines.push(localizedText(`共生成 ${files.length} 张。`, `Всего создано изображений: ${files.length}.`, `Total images generated: ${files.length}.`));
+        hintLines.push(`图片已生成并下载到 ${DRAWS_DIR}。`);
+        hintLines.push(`共生成 ${files.length} 张。`);
+        if (apiResult.reference_count > 0) {
+            hintLines.push(`本次使用了 ${apiResult.reference_count} 张参考图。`);
+        }
         hintLines.push("");
-        hintLines.push(localizedText("后续回答如果需要展示图片，请直接输出下面这些 Markdown：", "Если в дальнейшем ответе нужно показать изображения, выведите эти строки Markdown:", "If your follow-up answer needs to show the images, output these Markdown lines:"));
+        hintLines.push("后续回答如果需要展示图片，请直接输出下面这些 Markdown：");
         hintLines.push("");
         for (const fileItem of files) {
             hintLines.push(fileItem.markdown);
@@ -476,6 +512,7 @@ const siliconflowDraw = (function () {
             prompt,
             model: apiResult.effective_model,
             seed: apiResult.seed,
+            reference_count: apiResult.reference_count,
             file_path: files[0].file_path,
             file_uri: files[0].file_uri,
             markdown: files[0].markdown,
@@ -486,7 +523,7 @@ const siliconflowDraw = (function () {
     async function draw_video(params) {
         const prompt = String(params && params.prompt ? params.prompt : "").trim();
         if (!prompt) {
-            throw new Error(localizedText("prompt 不能为空。", "Параметр prompt не может быть пустым.", "prompt cannot be empty."));
+            throw new Error("prompt 不能为空。");
         }
         await ensureDirectories();
         const imageInput = await resolveVideoImageInput(params.image_url, params.image_path);
@@ -507,36 +544,36 @@ const siliconflowDraw = (function () {
             if (normalizedStatus === "succeed") {
                 remoteVideoUrl = statusResult.video_url;
                 if (!remoteVideoUrl) {
-                    throw new Error(localizedText("视频任务已成功，但返回中未找到 results.videos[0].url。", "Задача видео завершена успешно, но в ответе не найден results.videos[0].url.", "The video task succeeded, but no results.videos[0].url was found in the response."));
+                    throw new Error("视频任务已成功，但返回中未找到 results.videos[0].url。");
                 }
                 break;
             }
             if (normalizedStatus === "failed") {
-                throw new Error(localizedText(`视频生成失败: ${latestReason || "接口未返回失败原因"}`, `Генерация видео завершилась неудачей: ${latestReason || "API не вернул причину сбоя"}`, `Video generation failed: ${latestReason || "the API returned no failure reason"}`));
+                throw new Error(`视频生成失败: ${latestReason || "接口未返回失败原因"}`);
             }
             await Tools.System.sleep(pollIntervalMs);
         }
         if (!remoteVideoUrl) {
-            throw new Error(localizedText(`视频生成超时，最后状态为 ${latestStatus || "未知"}${latestReason ? `，原因：${latestReason}` : ""}`, `Генерация видео превысила время ожидания, последний статус — ${latestStatus || "неизвестен"}${latestReason ? `, причина: ${latestReason}` : ""}`, `Video generation timed out, last status: ${latestStatus || "unknown"}${latestReason ? `, reason: ${latestReason}` : ""}`));
+            throw new Error(`视频生成超时，最后状态为 ${latestStatus || "未知"}${latestReason ? `，原因：${latestReason}` : ""}`);
         }
         const baseName = buildFileBaseName(prompt, params.file_name, "siliconflow_video");
         const extension = guessExtensionFromUrl(remoteVideoUrl, "mp4");
         const filePath = `${VIDEOS_DIR}/${baseName}.${extension}`;
         const downloadResult = await Tools.Files.download(remoteVideoUrl, filePath);
         if (!downloadResult.successful) {
-            throw new Error(localizedText(`下载视频失败: ${downloadResult.details}`, `Не удалось скачать видео: ${downloadResult.details}`, `Failed to download the video: ${downloadResult.details}`));
+            throw new Error(`下载视频失败: ${downloadResult.details}`);
         }
         const fileUri = `file://${filePath}`;
-        const markdownLink = localizedText(`[点击查看生成的视频](${fileUri})`, `[Открыть созданное видео](${fileUri})`, `[View the generated video](${fileUri})`);
+        const markdownLink = `[点击查看生成的视频](${fileUri})`;
         const htmlVideo = `<video controls src="${fileUri}"></video>`;
         const hintLines = [];
-        hintLines.push(localizedText(`视频已生成并下载到 ${VIDEOS_DIR}。`, `Видео создано и скачано в ${VIDEOS_DIR}.`, `The video was generated and downloaded to ${VIDEOS_DIR}.`));
-        hintLines.push(localizedText(`本地路径: ${filePath}`, `Локальный путь: ${filePath}`, `Local path: ${filePath}`));
+        hintLines.push(`视频已生成并下载到 ${VIDEOS_DIR}。`);
+        hintLines.push(`本地路径: ${filePath}`);
         hintLines.push("");
-        hintLines.push(localizedText("后续回答如果要给出视频，请优先返回这个本地链接：", "Если в дальнейшем ответе нужно показать видео, отдайте эту локальную ссылку:", "If your follow-up answer needs to show the video, prefer this local link:"));
+        hintLines.push("后续回答如果要给出视频，请优先返回这个本地链接：");
         hintLines.push(markdownLink);
         hintLines.push("");
-        hintLines.push(localizedText("如果当前渲染环境支持 HTML 视频标签，也可以使用：", "Если среда отображения поддерживает HTML-тег video, можно использовать и такой вариант:", "If the current rendering environment supports the HTML video tag, you can also use:"));
+        hintLines.push("如果当前渲染环境支持 HTML 视频标签，也可以使用：");
         hintLines.push(htmlVideo);
         return {
             prompt,
@@ -556,7 +593,7 @@ const siliconflowDraw = (function () {
             const result = await draw_image(params || {});
             complete({
                 success: true,
-                message: localizedText("SiliconFlow 图片生成成功，已下载到本地。", "Изображение SiliconFlow создано и скачано локально.", "The SiliconFlow image was generated and downloaded locally."),
+                message: "SiliconFlow 图片生成成功，已下载到本地。",
                 data: result
             });
         }
@@ -564,7 +601,7 @@ const siliconflowDraw = (function () {
             console.error("draw_image 执行失败:", error);
             complete({
                 success: false,
-                message: localizedText(`SiliconFlow 图片生成失败: ${getErrorMessage(error)}`, `Не удалось создать изображение SiliconFlow: ${getErrorMessage(error)}`, `SiliconFlow image generation failed: ${getErrorMessage(error)}`),
+                message: `SiliconFlow 图片生成失败: ${getErrorMessage(error)}`,
                 error_stack: error && error.stack ? error.stack : undefined
             });
         }
@@ -574,7 +611,7 @@ const siliconflowDraw = (function () {
             const result = await draw_video(params || {});
             complete({
                 success: true,
-                message: localizedText("SiliconFlow 视频生成成功，已下载到本地。", "Видео SiliconFlow создано и скачано локально.", "The SiliconFlow video was generated and downloaded locally."),
+                message: "SiliconFlow 视频生成成功，已下载到本地。",
                 data: result
             });
         }
@@ -582,7 +619,7 @@ const siliconflowDraw = (function () {
             console.error("draw_video 执行失败:", error);
             complete({
                 success: false,
-                message: localizedText(`SiliconFlow 视频生成失败: ${getErrorMessage(error)}`, `Не удалось создать видео SiliconFlow: ${getErrorMessage(error)}`, `SiliconFlow video generation failed: ${getErrorMessage(error)}`),
+                message: `SiliconFlow 视频生成失败: ${getErrorMessage(error)}`,
                 error_stack: error && error.stack ? error.stack : undefined
             });
         }

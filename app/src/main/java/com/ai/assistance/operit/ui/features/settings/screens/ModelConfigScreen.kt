@@ -341,7 +341,7 @@ fun ModelConfigScreen(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                AppLogger.e("ModelConfigScreen", "首次引导配置保存或绑定失败", e)
+                AppLogger.e("ModelConfigScreen", "Failed to save or bind first-run config", e)
                 showOnboardingError(
                     context.getString(R.string.onboarding_config_apply_failed)
                 )
@@ -519,7 +519,7 @@ fun ModelConfigScreen(
                                                     } catch (e: Exception) {
                                                         AppLogger.e(
                                                             "ModelConfigScreen",
-                                                            "刷新删除配置影响的服务失败: $functionType",
+                                                            "Failed to refresh service affected by deleted config: $functionType",
                                                             e,
                                                         )
                                                     }
@@ -533,7 +533,7 @@ fun ModelConfigScreen(
                                             } catch (e: Exception) {
                                                 AppLogger.e(
                                                     "ModelConfigScreen",
-                                                    "删除模型配置失败: $deletingConfigId",
+                                                    "Failed to delete model config: $deletingConfigId",
                                                     e,
                                                 )
                                                 showNotification(context.getString(R.string.save_failed))
@@ -1066,38 +1066,36 @@ private data class ThinkingOptionEditor(
     val editorKey: String = UUID.randomUUID().toString()
 )
 
-// В статических списках хранятся пары ключ -> id ресурса, а не готовый текст:
-// те же списки перебирает JSON-парсер firstThinkingMatchPair (порядок = приоритет
-// распознавания поля), где stringResource недоступен, а ключи обязаны остаться прежними.
-private val thinkingControlChoices: List<Pair<String, Int>> =
-    listOf(
-        "levels" to R.string.l10n_model_config_control_levels,
-        "toggle_only" to R.string.l10n_model_config_control_toggle_only
-    )
-
-private val thinkingMatchFieldChoices: List<Pair<String, Int>> =
-    listOf(
-        "modelContains" to R.string.l10n_model_config_match_field_model_contains,
-        "modelPrefix" to R.string.l10n_model_config_match_field_model_prefix,
-        "modelSuffix" to R.string.l10n_model_config_match_field_model_suffix,
-        "modelRegex" to R.string.l10n_model_config_match_field_model_regex,
-        "firstSegment" to R.string.l10n_model_config_match_field_first_segment,
-        "lastSegmentPrefix" to R.string.l10n_model_config_match_field_last_segment_prefix,
-        "lastSegmentContains" to R.string.l10n_model_config_match_field_last_segment_contains,
-        "lastSegmentRegex" to R.string.l10n_model_config_match_field_last_segment_regex,
-        "endpointSuffix" to R.string.l10n_model_config_match_field_endpoint_suffix
-    )
-
-// Локализация меток выполняется только на границе Compose: порядок ключей не меняется,
-// поэтому приоритет разбора JSON в firstThinkingMatchPair остаётся прежним.
 @Composable
-private fun localizedThinkingChoices(choices: List<Pair<String, Int>>): List<Pair<String, String>> {
-    val localized = mutableListOf<Pair<String, String>>()
-    for ((key, labelRes) in choices) {
-        localized += key to stringResource(labelRes)
-    }
-    return localized
-}
+private fun thinkingControlChoices() =
+    listOf("levels" to stringResource(R.string.thinking_config_control_levels), "toggle_only" to stringResource(R.string.thinking_config_control_toggle_only))
+
+private val thinkingMatchFieldKeys =
+    listOf(
+        "modelContains",
+        "modelPrefix",
+        "modelSuffix",
+        "modelRegex",
+        "firstSegment",
+        "lastSegmentPrefix",
+        "lastSegmentContains",
+        "lastSegmentRegex",
+        "endpointSuffix"
+    )
+
+@Composable
+private fun thinkingMatchFieldChoices() =
+    listOf(
+        "modelContains" to stringResource(R.string.thinking_config_match_model_contains),
+        "modelPrefix" to stringResource(R.string.thinking_config_match_model_prefix),
+        "modelSuffix" to stringResource(R.string.thinking_config_match_model_suffix),
+        "modelRegex" to stringResource(R.string.thinking_config_match_model_regex),
+        "firstSegment" to stringResource(R.string.thinking_config_match_first_segment),
+        "lastSegmentPrefix" to stringResource(R.string.thinking_config_match_last_segment_prefix),
+        "lastSegmentContains" to stringResource(R.string.thinking_config_match_last_segment_contains),
+        "lastSegmentRegex" to stringResource(R.string.thinking_config_match_last_segment_regex),
+        "endpointSuffix" to stringResource(R.string.thinking_config_match_endpoint_suffix)
+    )
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -1124,11 +1122,9 @@ private fun ThinkingConfigurationsSection(
     val invalidConfigText = stringResource(R.string.thinking_config_invalid_json)
     val saveMutex = remember(config.id) { Mutex() }
     val enabledRuleCount = rules.count { it.enabled }
-    val notConfiguredLabel = stringResource(R.string.l10n_model_config_not_configured)
-    val controlLabels = localizedThinkingChoices(thinkingControlChoices)
     val controlSummary = rules.map { rule ->
-        controlLabels.firstOrNull { it.first == rule.control }?.second ?: rule.control
-    }.distinct().joinToString(" / ").ifEmpty { notConfiguredLabel }
+        thinkingControlChoices().firstOrNull { it.first == rule.control }?.second ?: rule.control
+    }.distinct().joinToString(" / ").ifEmpty { stringResource(R.string.thinking_config_not_configured) }
 
 
     val latestRules by rememberUpdatedState(rules)
@@ -1183,19 +1179,14 @@ private fun ThinkingConfigurationsSection(
                 }
                 Icon(
                     imageVector = if (sectionExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                    contentDescription = if (sectionExpanded) stringResource(R.string.l10n_model_config_collapse) else stringResource(R.string.l10n_model_config_expand),
+                    contentDescription = if (sectionExpanded) stringResource(R.string.thinking_config_collapse) else stringResource(R.string.thinking_config_expand),
                     modifier = Modifier.size(24.dp)
                 )
             }
             AnimatedVisibility(visible = sectionExpanded) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = stringResource(
-                            R.string.l10n_model_config_enabled_rules_summary,
-                            enabledRuleCount,
-                            rules.size,
-                            controlSummary
-                        ),
+                        text = stringResource(R.string.thinking_config_enabled_count, enabledRuleCount, rules.size, controlSummary),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1209,7 +1200,7 @@ private fun ThinkingConfigurationsSection(
                             shape = RoundedCornerShape(10.dp),
                             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f)
                         ) {
-                            Text(stringResource(R.string.l10n_model_config_no_thinking_rules), modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.thinking_config_no_rules), modifier = Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     } else {
                         rules.forEachIndexed { index, rule ->
@@ -1252,7 +1243,7 @@ private fun ThinkingConfigurationsSection(
                     ) {
                         Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(stringResource(R.string.l10n_model_config_add_thinking_configuration))
+                        Text(stringResource(R.string.thinking_config_add_rule))
                     }
                 }
             }
@@ -1270,7 +1261,7 @@ private fun ThinkingConfigurationsSection(
             },
             title = {
                 Text(
-                    if (isNewRule) stringResource(R.string.l10n_model_config_new_thinking_configuration) else thinkingRulePreviewTitle(currentEditingRule)
+                    if (isNewRule) stringResource(R.string.thinking_config_new_rule) else thinkingRulePreviewTitle(currentEditingRule)
                 )
             },
             text = {
@@ -1333,17 +1324,12 @@ private fun ThinkingConfigurationsSection(
 
 @Composable
 private fun thinkingRulePreviewTitle(rule: ThinkingRuleEditor): String {
-    // Composables only: both call sites (dialog title, preview card) are composable, so the
-    // localized separator and the "all models" default can be resolved here through resources
-    // instead of hardcoded zh literals; stringResource must stay in a composable body.
-    val matchSeparator = stringResource(R.string.l10n_model_config_thinking_match_separator)
-    val allModelsLabel = stringResource(R.string.l10n_model_config_thinking_all_models)
     return rule.matchValues
         .split(',')
         .map { it.trim() }
         .filter { it.isNotEmpty() }
-        .joinToString(matchSeparator)
-        .ifEmpty { allModelsLabel }
+        .joinToString("、")
+        .ifEmpty { stringResource(R.string.thinking_config_all_models) }
 }
 
 @Composable
@@ -1355,14 +1341,9 @@ private fun ThinkingRulePreviewCard(
     onMoveUp: () -> Unit,
     onMoveDown: () -> Unit,
 ) {
-    val controlText = localizedThinkingChoices(thinkingControlChoices).firstOrNull { it.first == rule.control }?.second ?: rule.control
-    val detail = if (rule.control == "levels") {
-        stringResource(R.string.l10n_model_config_option_levels, rule.options.size)
-    } else {
-        stringResource(R.string.l10n_model_config_toggle_switch)
-    }
-    val unsetPathLabel = stringResource(R.string.l10n_model_config_request_path_unset)
-    val parameterText = rule.parameterLabel.trim().ifEmpty { unsetPathLabel }
+    val controlText = thinkingControlChoices().firstOrNull { it.first == rule.control }?.second ?: rule.control
+    val detail = if (rule.control == "levels") stringResource(R.string.thinking_config_level_count, rule.options.size) else stringResource(R.string.thinking_config_toggle)
+    val parameterText = rule.parameterLabel.trim().ifEmpty { stringResource(R.string.thinking_config_no_request_path) }
     Surface(
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
         shape = RoundedCornerShape(10.dp),
@@ -1429,18 +1410,14 @@ private fun ThinkingRulePreviewCard(
             }
             Icon(
                 imageVector = if (rule.enabled) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                contentDescription = if (rule.enabled) {
-                    stringResource(R.string.l10n_model_config_rule_enabled)
-                } else {
-                    stringResource(R.string.l10n_model_config_rule_disabled)
-                },
+                contentDescription = if (rule.enabled) stringResource(R.string.thinking_config_enabled) else stringResource(R.string.thinking_config_disabled),
                 tint = if (rule.enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
                 modifier = Modifier.size(20.dp)
             )
             Spacer(modifier = Modifier.width(4.dp))
             Icon(
                 imageVector = Icons.Default.ChevronRight,
-                contentDescription = stringResource(R.string.l10n_model_config_edit),
+                contentDescription = stringResource(R.string.thinking_config_edit),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
@@ -1451,27 +1428,26 @@ private fun ThinkingRulePreviewCard(
 @Composable
 private fun ThinkingRuleEditForm(rule: ThinkingRuleEditor, onRuleChange: (ThinkingRuleEditor) -> Unit) {
     SettingsSwitchRow(
-        title = stringResource(R.string.l10n_model_config_enable_rule_title),
-        subtitle = stringResource(R.string.l10n_model_config_enable_rule_subtitle),
+        title = stringResource(R.string.thinking_config_enable_this_config),
+        subtitle = stringResource(R.string.thinking_config_write_when_model_matches),
         checked = rule.enabled,
         onCheckedChange = { onRuleChange(rule.copy(enabled = it)) }
     )
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ThinkingChoiceField(value = rule.control, label = stringResource(R.string.l10n_model_config_control_label), choices = localizedThinkingChoices(thinkingControlChoices), onValueChange = { onRuleChange(rule.copy(control = it)) }, modifier = Modifier.weight(1f))
-        ThinkingChoiceField(value = rule.matchField, label = stringResource(R.string.l10n_model_config_match_field_label), choices = localizedThinkingChoices(thinkingMatchFieldChoices), onValueChange = { onRuleChange(rule.copy(matchField = it)) }, modifier = Modifier.weight(1f))
+        ThinkingChoiceField(value = rule.control, label = stringResource(R.string.thinking_config_control), choices = thinkingControlChoices(), onValueChange = { onRuleChange(rule.copy(control = it)) }, modifier = Modifier.weight(1f))
+        ThinkingChoiceField(value = rule.matchField, label = stringResource(R.string.thinking_config_match_method), choices = thinkingMatchFieldChoices(), onValueChange = { onRuleChange(rule.copy(matchField = it)) }, modifier = Modifier.weight(1f))
     }
-    SettingsTextField(title = stringResource(R.string.l10n_model_config_match_model_title), subtitle = stringResource(R.string.l10n_model_config_match_model_subtitle), value = rule.matchValues, onValueChange = { onRuleChange(rule.copy(matchValues = it)) }, placeholder = "glm-, deepseek, gemini-2.5")
-    SettingsTextField(title = stringResource(R.string.l10n_model_config_default_request_path_title), value = rule.parameterLabel, onValueChange = { onRuleChange(rule.copy(parameterLabel = it)) }, placeholder = stringResource(R.string.l10n_model_config_default_request_path_placeholder))
-    SettingsSwitchRow(title = stringResource(R.string.l10n_model_config_always_enable_thinking_title), subtitle = stringResource(R.string.l10n_model_config_always_enable_thinking_subtitle), checked = rule.required, onCheckedChange = { onRuleChange(rule.copy(required = it)) })
-    ThinkingCollapsibleEditor(title = stringResource(R.string.l10n_model_config_enabled_disabled_actions_title), subtitle = stringResource(R.string.l10n_model_config_enabled_disabled_actions_subtitle), initiallyExpanded = false) {
+    SettingsTextField(title = stringResource(R.string.thinking_config_match_model), subtitle = stringResource(R.string.thinking_config_multiple_values_comma), value = rule.matchValues, onValueChange = { onRuleChange(rule.copy(matchValues = it)) }, placeholder = "glm-, deepseek, gemini-2.5")
+    SettingsTextField(title = stringResource(R.string.thinking_config_default_request_path), value = rule.parameterLabel, onValueChange = { onRuleChange(rule.copy(parameterLabel = it)) }, placeholder = stringResource(R.string.thinking_config_request_path_example))
+    SettingsSwitchRow(title = stringResource(R.string.thinking_config_always_enable_thinking), subtitle = stringResource(R.string.thinking_config_write_enable_even_off), checked = rule.required, onCheckedChange = { onRuleChange(rule.copy(required = it)) })
+    ThinkingCollapsibleEditor(title = stringResource(R.string.thinking_config_write_on_toggle), subtitle = stringResource(R.string.thinking_config_write_fixed_by_path), initiallyExpanded = false) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ThinkingCompactActionsEditor(title = stringResource(R.string.l10n_model_config_write_on_enable_title), actions = rule.enabledActions, onActionsChange = { onRuleChange(rule.copy(enabledActions = it)) })
-            ThinkingCompactActionsEditor(title = stringResource(R.string.l10n_model_config_write_on_disable_title), actions = rule.disabledActions, onActionsChange = { onRuleChange(rule.copy(disabledActions = it)) })
+            ThinkingCompactActionsEditor(title = stringResource(R.string.thinking_config_write_when_enabled), actions = rule.enabledActions, onActionsChange = { onRuleChange(rule.copy(enabledActions = it)) })
+            ThinkingCompactActionsEditor(title = stringResource(R.string.thinking_config_write_when_disabled), actions = rule.disabledActions, onActionsChange = { onRuleChange(rule.copy(disabledActions = it)) })
         }
     }
     if (rule.control == "levels") {
-        val sliderLevelsSubtitle = stringResource(R.string.l10n_model_config_slider_levels_subtitle, rule.options.size)
-        ThinkingCollapsibleEditor(title = stringResource(R.string.l10n_model_config_slider_levels_title), subtitle = sliderLevelsSubtitle, initiallyExpanded = false) {
+        ThinkingCollapsibleEditor(title = stringResource(R.string.thinking_config_slider_levels), subtitle = stringResource(R.string.thinking_config_levels_determine_slider, rule.options.size), initiallyExpanded = false) {
             ThinkingCompactOptionsEditor(options = rule.options, defaultPath = rule.parameterLabel, onOptionsChange = { onRuleChange(rule.copy(options = it)) })
         }
     }
@@ -1487,7 +1463,7 @@ private fun ThinkingCollapsibleEditor(title: String, subtitle: String, initially
                     Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                     Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (expanded) stringResource(R.string.l10n_model_config_collapse) else stringResource(R.string.l10n_model_config_expand), modifier = Modifier.size(20.dp))
+                Icon(if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = if (expanded) stringResource(R.string.thinking_config_collapse) else stringResource(R.string.thinking_config_expand), modifier = Modifier.size(20.dp))
             }
             AnimatedVisibility(visible = expanded) { Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) { content() } }
         }
@@ -1556,30 +1532,30 @@ private fun ThinkingCompactActionsEditor(
             TextButton(onClick = { onActionsChange(actions + ThinkingActionEditor()) }) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.l10n_model_config_action_add))
+                Text(stringResource(R.string.thinking_config_add))
             }
         }
         if (actions.isEmpty()) {
-            Text(stringResource(R.string.l10n_model_config_not_configured), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.thinking_config_not_configured), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         actions.forEachIndexed { index, action ->
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     SettingsTextField(
-                        title = stringResource(R.string.l10n_model_config_action_path_label),
+                        title = stringResource(R.string.thinking_config_path),
                         value = action.path,
                         onValueChange = { path -> onActionsChange(actions.toMutableList().also { it[index] = action.copy(path = path) }) },
-                        placeholder = stringResource(R.string.l10n_model_config_action_path_placeholder)
+                        placeholder = stringResource(R.string.thinking_config_request_param_path)
                     )
                     SettingsTextField(
-                        title = stringResource(R.string.l10n_model_config_action_value_label),
+                        title = stringResource(R.string.thinking_config_value),
                         value = action.value,
                         onValueChange = { value -> onActionsChange(actions.toMutableList().also { it[index] = action.copy(value = value) }) },
-                        placeholder = stringResource(R.string.l10n_model_config_action_value_placeholder)
+                        placeholder = stringResource(R.string.thinking_config_write_value)
                     )
                 }
                 IconButton(onClick = { onActionsChange(actions.toMutableList().also { it.removeAt(index) }) }, modifier = Modifier.size(32.dp)) {
-                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.l10n_model_config_delete), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
+                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.thinking_config_delete), modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
                 }
             }
         }
@@ -1603,11 +1579,11 @@ private fun ThinkingCompactOptionsEditor(
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.l10n_model_config_slider_levels_title), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.thinking_config_slider_levels), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             TextButton(onClick = { onOptionsChange(options + ThinkingOptionEditor(path = defaultPath)) }) {
                 Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.l10n_model_config_option_add))
+                Text(stringResource(R.string.thinking_config_add_level))
             }
         }
         LazyColumn(
@@ -1660,7 +1636,7 @@ private fun ThinkingCompactOptionsEditor(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.DragHandle,
-                                    contentDescription = stringResource(R.string.l10n_model_config_option_drag_handle),
+                                    contentDescription = stringResource(R.string.thinking_config_drag_to_reorder),
                                     modifier = Modifier
                                         .size(24.dp)
                                         .longPressDraggableHandle(),
@@ -1674,7 +1650,7 @@ private fun ThinkingCompactOptionsEditor(
                                         .padding(vertical = 6.dp)
                                 ) {
                                     Text(
-                                        stringResource(R.string.l10n_model_config_option_level_label, index + 1),
+                                        stringResource(R.string.thinking_config_level_n, index + 1),
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -1692,7 +1668,7 @@ private fun ThinkingCompactOptionsEditor(
                                     onClick = { onOptionsChange(options.toMutableList().also { it.removeAt(index) }) },
                                     modifier = Modifier.size(32.dp)
                                 ) {
-                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.l10n_model_config_delete), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
+                                    Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.thinking_config_delete), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.error)
                                 }
                                 IconButton(
                                     onClick = { expanded = !expanded },
@@ -1700,7 +1676,7 @@ private fun ThinkingCompactOptionsEditor(
                                 ) {
                                     Icon(
                                         imageVector = if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                        contentDescription = if (expanded) stringResource(R.string.l10n_model_config_collapse) else stringResource(R.string.l10n_model_config_expand),
+                                        contentDescription = if (expanded) stringResource(R.string.thinking_config_collapse) else stringResource(R.string.thinking_config_expand),
                                         modifier = Modifier.size(20.dp)
                                     )
                                 }
@@ -1711,22 +1687,22 @@ private fun ThinkingCompactOptionsEditor(
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
                                     SettingsTextField(
-                                        title = stringResource(R.string.l10n_model_config_option_label_title),
+                                        title = stringResource(R.string.thinking_config_display_name),
                                         value = option.label,
                                         onValueChange = { value -> onOptionsChange(options.toMutableList().also { it[index] = option.copy(label = value) }) },
-                                        placeholder = stringResource(R.string.l10n_model_config_option_label_placeholder)
+                                        placeholder = stringResource(R.string.thinking_config_placeholder_high_zh)
                                     )
                                     SettingsTextField(
-                                        title = stringResource(R.string.l10n_model_config_option_path_title),
+                                        title = stringResource(R.string.thinking_config_write_path),
                                         value = option.path,
                                         onValueChange = { value -> onOptionsChange(options.toMutableList().also { it[index] = option.copy(path = value) }) },
                                         placeholder = defaultPath
                                     )
                                     SettingsTextField(
-                                        title = stringResource(R.string.l10n_model_config_option_value_title),
+                                        title = stringResource(R.string.thinking_config_write_value),
                                         value = option.value,
                                         onValueChange = { value -> onOptionsChange(options.toMutableList().also { it[index] = option.copy(value = value) }) },
-                                        placeholder = stringResource(R.string.l10n_model_config_option_value_placeholder)
+                                        placeholder = stringResource(R.string.thinking_config_placeholder_high)
                                     )
                                 }
                             }
@@ -1838,7 +1814,7 @@ private fun JSONObject.toThinkingRuleEditor(index: Int): ThinkingRuleEditor {
 
 private fun JSONObject.firstThinkingMatchPair(): Pair<String, List<String>> {
     val match = optJSONObject("match") ?: JSONObject()
-    thinkingMatchFieldChoices.forEach { (field, _) ->
+    thinkingMatchFieldKeys.forEach { field ->
         val values = match.stringArrayValues(field) + stringArrayValues(field)
         if (values.isNotEmpty()) return field to values
     }

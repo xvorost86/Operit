@@ -15,6 +15,23 @@ import org.junit.Test
 import org.json.JSONObject
 
 class GeminiThinkingConfigTest {
+    private var previousSystemLogEnabled = true
+    private var previousFileLogEnabled = true
+
+    @Before
+    fun disableAndroidLogging() {
+        previousSystemLogEnabled = AppLogger.enableSystemLog
+        previousFileLogEnabled = AppLogger.enableFileLogging
+        AppLogger.enableSystemLog = false
+        AppLogger.enableFileLogging = false
+    }
+
+    @After
+    fun restoreAndroidLogging() {
+        AppLogger.enableSystemLog = previousSystemLogEnabled
+        AppLogger.enableFileLogging = previousFileLogEnabled
+    }
+
     private val thinkingConfigurations =
         ModelThinkingConfigDefaults.forProvider(ApiProviderType.GOOGLE.name)
     private var previousSystemLogEnabled = true

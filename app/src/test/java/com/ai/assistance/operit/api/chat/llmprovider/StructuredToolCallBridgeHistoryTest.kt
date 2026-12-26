@@ -21,9 +21,8 @@ class StructuredToolCallBridgeHistoryTest {
     private var previousSystemLogEnabled = true
     private var previousFileLogEnabled = true
 
-    // The message builder logs through AppLogger; android.util.Log is not mocked in JVM tests.
     @Before
-    fun disableLogging() {
+    fun disableAndroidLogging() {
         previousSystemLogEnabled = AppLogger.enableSystemLog
         previousFileLogEnabled = AppLogger.enableFileLogging
         AppLogger.enableSystemLog = false
@@ -31,7 +30,7 @@ class StructuredToolCallBridgeHistoryTest {
     }
 
     @After
-    fun restoreLogging() {
+    fun restoreAndroidLogging() {
         AppLogger.enableSystemLog = previousSystemLogEnabled
         AppLogger.enableFileLogging = previousFileLogEnabled
     }
@@ -63,7 +62,7 @@ class StructuredToolCallBridgeHistoryTest {
             ),
             placeholder
         )
-        assertTrue(placeholder.contains("不是用户取消"))
+        assertTrue(placeholder.contains("这不是用户取消"))
         assertEquals("The second read was skipped.", messages.at(4).getString("content"))
         assertToolResultsFollowTheirCalls(messages)
     }

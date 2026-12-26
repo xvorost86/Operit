@@ -1,7 +1,5 @@
 package com.ai.assistance.operit.data.mcp
 
-import android.content.Context
-import com.ai.assistance.operit.R
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
@@ -22,7 +20,8 @@ internal data class StdioMcpImportedServer(
     val args: List<String>,
     val env: Map<String, String>,
     val autoApprove: List<String>,
-    override val disabled: Boolean
+    override val disabled: Boolean,
+    val cwd: String? = null
 ) : McpImportedServer
 
 internal data class RemoteMcpImportedServer(
@@ -41,197 +40,134 @@ internal object McpConfigImportParser {
     private const val SSE_TYPE = "sse"
     private const val STDIO_TYPE = "stdio"
 
-    fun parse(jsonConfig: String, context: Context): McpConfigImport {
+    fun parse(jsonConfig: String): McpConfigImport {
         val root = try {
             JsonParser.parseString(jsonConfig)
         } catch (e: Exception) {
-            throw IllegalArgumentException(
-                context.getString(R.string.l10n_mcp_parser_invalid_json),
-                e
-            )
+            throw IllegalArgumentException("配置不是有效的 JSON", e)
         }
 
-        require(root.isJsonObject) {
-            context.getString(R.string.l10n_mcp_parser_root_must_be_object)
-        }
-        val mcpServers = root.asJsonObject.requiredObject("mcpServers", context)
-        require(mcpServers.entrySet().isNotEmpty()) {
-            context.getString(R.string.l10n_mcp_parser_mcp_servers_empty)
-        }
+        require(root.isJsonObject) { "配置根节点必须是对象" }
+        val mcpServers = root.asJsonObject.requiredObject("mcpServers")
+        require(mcpServers.entrySet().isNotEmpty()) { "mcpServers 不能为空" }
 
         return McpConfigImport(
             servers = mcpServers.entrySet().map { (serverId, configElement) ->
-                parseServer(serverId, configElement, context)
+                parseServer(serverId, configElement)
             }
         )
     }
 
-    private fun parseServer(
-        serverId: String,
-        configElement: JsonElement,
-        context: Context
-    ): McpImportedServer {
-        require(serverId.isNotBlank()) {
-            context.getString(R.string.l10n_mcp_parser_blank_server_id)
-        }
-        require(configElement.isJsonObject) {
-            context.getString(R.string.l10n_mcp_parser_server_must_be_object, serverId)
-        }
+    private fun parseServer(serverId: String, configElement: JsonElement): McpImportedServer {
+        require(serverId.isNotBlank()) { "mcpServers 中存在空服务器 ID" }
+        require(configElement.isJsonObject) { "mcpServers.$serverId 必须是对象" }
 
         val config = configElement.asJsonObject
-        val declaredType = config.optionalString("type", context)
+        val declaredType = config.optionalString("type")
         return if (config.has("command")) {
-            parseStdioServer(serverId, config, declaredType, context)
+            parseStdioServer(serverId, config, declaredType)
         } else {
-            parseRemoteServer(serverId, config, declaredType, context)
+            parseRemoteServer(serverId, config, declaredType)
         }
     }
 
     private fun parseStdioServer(
         serverId: String,
         config: JsonObject,
-        declaredType: String?,
-        context: Context
+        declaredType: String?
     ): StdioMcpImportedServer {
         require(declaredType == null || declaredType == STDIO_TYPE) {
-            context.getString(R.string.l10n_mcp_parser_stdio_conflicts_with_transport, serverId)
+            "mcpServers.$serverId 同时声明了 command 和非 stdio transport"
         }
 
         return StdioMcpImportedServer(
             id = serverId,
-            command = config.requiredNonBlankString("command", serverId, context),
-            args = config.optionalStringList("args", serverId, context),
-            env = config.optionalStringMap("env", serverId, context),
-            autoApprove = config.optionalStringList("autoApprove", serverId, context),
-            disabled = config.optionalBoolean("disabled", serverId, context)
+            command = config.requiredNonBlankString("command", serverId),
+            args = config.optionalStringList("args", serverId),
+            env = config.optionalStringMap("env", serverId),
+            autoApprove = config.optionalStringList("autoApprove", serverId),
+            disabled = config.optionalBoolean("disabled", serverId),
+            cwd = config.optionalNonBlankString("cwd", serverId)
         )
     }
 
     private fun parseRemoteServer(
         serverId: String,
         config: JsonObject,
-        declaredType: String?,
-        context: Context
+        declaredType: String?
     ): RemoteMcpImportedServer {
         val connectionType = when (declaredType) {
             STREAMABLE_HTTP_TYPE -> "httpStream"
             SSE_TYPE -> SSE_TYPE
-            STDIO_TYPE -> throw IllegalArgumentException(
-                context.getString(R.string.l10n_mcp_parser_missing_command, serverId)
-            )
-            null -> throw IllegalArgumentException(
-                context.getString(R.string.l10n_mcp_parser_missing_command_or_type, serverId)
-            )
+            STDIO_TYPE -> throw IllegalArgumentException("mcpServers.$serverId 缺少 command")
+            null -> throw IllegalArgumentException("mcpServers.$serverId 缺少 command 或 type")
             else -> throw IllegalArgumentException(
-                context.getString(
-                    R.string.l10n_mcp_parser_unsupported_transport,
-                    serverId,
-                    declaredType
-                )
+                "mcpServers.$serverId 使用了不支持的 transport: $declaredType"
             )
         }
 
         return RemoteMcpImportedServer(
             id = serverId,
-            endpoint = config.requiredNonBlankString("url", serverId, context),
+            endpoint = config.requiredNonBlankString("url", serverId),
             connectionType = connectionType,
-            headers = config.optionalStringMap("headers", serverId, context),
-            disabled = config.optionalBoolean("disabled", serverId, context)
+            headers = config.optionalStringMap("headers", serverId),
+            disabled = config.optionalBoolean("disabled", serverId)
         )
     }
 
-    private fun JsonObject.requiredObject(field: String, context: Context): JsonObject {
+    private fun JsonObject.requiredObject(field: String): JsonObject {
         val value = get(field)
-            ?: throw IllegalArgumentException(
-                context.getString(R.string.l10n_mcp_parser_missing_field, field)
-            )
-        require(value.isJsonObject) {
-            context.getString(R.string.l10n_mcp_parser_field_must_be_object, field)
-        }
+            ?: throw IllegalArgumentException("配置中没有找到 $field 字段")
+        require(value.isJsonObject) { "$field 必须是对象" }
         return value.asJsonObject
     }
 
-    private fun JsonObject.requiredNonBlankString(
-        field: String,
-        serverId: String,
-        context: Context
-    ): String {
-        val value = optionalString(field, context)
-            ?: throw IllegalArgumentException(
-                context.getString(R.string.l10n_mcp_parser_server_missing_field, serverId, field)
-            )
-        require(value.isNotBlank()) {
-            context.getString(R.string.l10n_mcp_parser_server_field_blank, serverId, field)
-        }
+    private fun JsonObject.requiredNonBlankString(field: String, serverId: String): String {
+        val value = optionalString(field)
+            ?: throw IllegalArgumentException("mcpServers.$serverId 缺少 $field")
+        require(value.isNotBlank()) { "mcpServers.$serverId 的 $field 不能为空" }
         return value.trim()
     }
 
-    private fun JsonObject.optionalString(field: String, context: Context): String? {
+    private fun JsonObject.optionalString(field: String): String? {
         val value = get(field) ?: return null
-        require(value.isJsonPrimitive && value.asJsonPrimitive.isString) {
-            context.getString(R.string.l10n_mcp_parser_field_must_be_string, field)
-        }
+        require(value.isJsonPrimitive && value.asJsonPrimitive.isString) { "$field 必须是字符串" }
         return value.asString
     }
 
-    private fun JsonObject.optionalBoolean(
-        field: String,
-        serverId: String,
-        context: Context
-    ): Boolean {
+    private fun JsonObject.optionalNonBlankString(field: String, serverId: String): String? {
+        val value = optionalString(field) ?: return null
+        val trimmed = value.trim()
+        require(trimmed.isNotEmpty()) { "mcpServers.$serverId 的 $field 不能为空" }
+        return trimmed
+    }
+
+    private fun JsonObject.optionalBoolean(field: String, serverId: String): Boolean {
         val value = get(field) ?: return false
         require(value.isJsonPrimitive && value.asJsonPrimitive.isBoolean) {
-            context.getString(R.string.l10n_mcp_parser_field_must_be_boolean, serverId, field)
+            "mcpServers.$serverId 的 $field 必须是布尔值"
         }
         return value.asBoolean
     }
 
-    private fun JsonObject.optionalStringList(
-        field: String,
-        serverId: String,
-        context: Context
-    ): List<String> {
+    private fun JsonObject.optionalStringList(field: String, serverId: String): List<String> {
         val value = get(field) ?: return emptyList()
-        require(value.isJsonArray) {
-            context.getString(R.string.l10n_mcp_parser_field_must_be_string_array, serverId, field)
-        }
+        require(value.isJsonArray) { "mcpServers.$serverId 的 $field 必须是字符串数组" }
         return value.asJsonArray.mapIndexed { index, item ->
             require(item.isJsonPrimitive && item.asJsonPrimitive.isString) {
-                context.getString(
-                    R.string.l10n_mcp_parser_array_item_must_be_string,
-                    serverId,
-                    field,
-                    index
-                )
+                "mcpServers.$serverId 的 $field[$index] 必须是字符串"
             }
             item.asString
         }
     }
 
-    private fun JsonObject.optionalStringMap(
-        field: String,
-        serverId: String,
-        context: Context
-    ): Map<String, String> {
+    private fun JsonObject.optionalStringMap(field: String, serverId: String): Map<String, String> {
         val value = get(field) ?: return emptyMap()
-        require(value.isJsonObject) {
-            context.getString(R.string.l10n_mcp_parser_field_must_be_json_object, serverId, field)
-        }
+        require(value.isJsonObject) { "mcpServers.$serverId 的 $field 必须是对象" }
         return value.asJsonObject.entrySet().associate { (key, item) ->
-            require(key.isNotBlank()) {
-                context.getString(
-                    R.string.l10n_mcp_parser_field_contains_blank_key,
-                    serverId,
-                    field
-                )
-            }
+            require(key.isNotBlank()) { "mcpServers.$serverId 的 $field 包含空键" }
             require(item.isJsonPrimitive && item.asJsonPrimitive.isString) {
-                context.getString(
-                    R.string.l10n_mcp_parser_field_value_must_be_string,
-                    serverId,
-                    field,
-                    key
-                )
+                "mcpServers.$serverId 的 $field.$key 必须是字符串"
             }
             key to item.asString
         }
