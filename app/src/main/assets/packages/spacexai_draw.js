@@ -5,18 +5,18 @@
   "display_name": {
     "zh": "SpaceXAI 图片与视频",
     "en": "SpaceXAI Images and Video"
-  },
+  , "ru": "Изображения и видео SpaceXAI"},
   "description": {
     "zh": "使用 SpaceXAI 接口生成图片和视频，并保存到本地。图片支持文生图和图生图：可传公网参考图 URL，或本地图片路径（本地图会转成 data URI，不必先上传图床）。",
     "en": "Generate images and videos with the SpaceXAI APIs and save them locally. Images support text-to-image and image-to-image via public reference URLs or local file paths (local files are sent as data URIs, no image host required)."
-  },
+  , "ru": "Генерация изображений и видео с помощью API SpaceXAI и сохранение их локально. Изображения поддерживают генерацию по тексту и по изображению через публичные URL опорных изображений или локальные пути файлов (локальные файлы отправляются как data URI, хостинг изображений не требуется)."},
   "env": [
     {
       "name": "XAI_API_KEY",
       "description": {
         "zh": "SpaceXAI API Key（必填）",
         "en": "SpaceXAI API key (required)"
-      },
+      , "ru": "Ключ API SpaceXAI (обязательно)"},
       "required": true
     },
     {
@@ -24,7 +24,7 @@
       "description": {
         "zh": "SpaceXAI API 基地址（可选；默认 https://api.x.ai/v1）",
         "en": "SpaceXAI API base URL (optional; default https://api.x.ai/v1)"
-      },
+      , "ru": "Базовый URL API SpaceXAI (необязательно; по умолчанию https://api.x.ai/v1)"},
       "required": false
     },
     {
@@ -32,7 +32,7 @@
       "description": {
         "zh": "默认图片模型（可选；未传 model 时使用，默认 grok-imagine-image-2.0）",
         "en": "Default image model (optional; used when model is omitted, default grok-imagine-image-2.0)"
-      },
+      , "ru": "Модель изображения по умолчанию (необязательно; используется, когда модель не указана; по умолчанию grok-imagine-image-2.0)"},
       "required": false
     },
     {
@@ -40,7 +40,7 @@
       "description": {
         "zh": "默认视频模型（可选；未传 model 时使用，默认 grok-imagine-video）",
         "en": "Default video model (optional; used when model is omitted, default grok-imagine-video)"
-      },
+      , "ru": "Модель видео по умолчанию (необязательно; используется, когда модель не указана; по умолчанию grok-imagine-video)"},
       "required": false
     }
   ],
@@ -51,16 +51,16 @@
       "description": {
         "zh": "根据提示词调用 SpaceXAI 图像 API 生成或编辑图片。无参考图走文生图；传入 image_urls 或 image_paths 时走图生图（最多 5 张）。本地图片会转成 data URI。保存到本地并返回 Markdown 图片提示。",
         "en": "Generate or edit an image with the SpaceXAI image API. Text-to-image when no reference is given; image-to-image when image_urls or image_paths are provided (up to 5). Local files are sent as data URIs. Saves locally and returns a Markdown image reference."
-      },
+      , "ru": "Генерация или редактирование изображения с помощью API изображений SpaceXAI. Генерация по тексту, когда опорных изображений нет; генерация по изображению, когда заданы image_urls или image_paths (до 5). Локальные файлы отправляются как data URI. Сохраняет локально и возвращает ссылку на изображение в Markdown."},
       "parameters": [
-        { "name": "prompt", "description": { "zh": "绘图或编辑提示词（支持多行，英文或中文皆可）", "en": "Multiline prompt for image generation or editing (Chinese or English)" }, "type": "string", "required": true },
-        { "name": "model", "description": { "zh": "SpaceXAI 图像模型名称；不传则优先取 XAI_IMAGE_MODEL，再用默认值 grok-imagine-image-2.0", "en": "SpaceXAI image model name; falls back to XAI_IMAGE_MODEL, then grok-imagine-image-2.0" }, "type": "string", "required": false },
-        { "name": "aspect_ratio", "description": { "zh": "画布宽高比，例如 9:16 或 2:3；只控制画面形状，不控制清晰度（可选）", "en": "Canvas aspect ratio, e.g. 9:16 or 2:3; controls shape, not detail (optional)" }, "type": "string", "required": false },
-        { "name": "resolution", "description": { "zh": "输出分辨率档位，可选 1k、2k 或 4k；控制像素与细节量，不改变宽高比（可选）", "en": "Output resolution tier: 1k, 2k, or 4k; controls pixel detail without changing aspect ratio (optional)" }, "type": "string", "required": false },
-        { "name": "quality", "description": { "zh": "生成质量档位，可选 low、medium 或 auto；影响质量、耗时与成本，不改变宽高比或分辨率（可选）", "en": "Generation quality: low, medium, or auto; affects quality, latency, and cost, not dimensions (optional)" }, "type": "string", "required": false },
-        { "name": "image_urls", "description": { "zh": "参考图公网 URL 数组（可选；图生图用）。支持字符串数组、JSON 字符串或逗号分隔字符串，最多 5 张", "en": "Public reference image URLs for image-to-image (optional). Accepts a string array, JSON string, or comma-separated string. Up to 5 images." }, "type": "array", "required": false },
-        { "name": "image_paths", "description": { "zh": "参考图本地路径数组（可选；图生图用，会转成 data URI，不必先上传图床）。支持字符串数组、JSON 字符串或逗号分隔字符串，最多 5 张", "en": "Local reference image paths for image-to-image (optional; converted to data URIs, no image host required). Accepts a string array, JSON string, or comma-separated string. Up to 5 images." }, "type": "array", "required": false },
-        { "name": "file_name", "description": { "zh": "自定义保存到本地的文件名（不含路径和扩展名）", "en": "Custom output file name (without path or extension)" }, "type": "string", "required": false }
+        { "name": "prompt", "description": { "zh": "绘图或编辑提示词（支持多行，英文或中文皆可）", "en": "Multiline prompt for image generation or editing (Chinese or English)" , "ru": "Многострочный промпт для генерации или редактирования изображения (на китайском или английском)"}, "type": "string", "required": true },
+        { "name": "model", "description": { "zh": "SpaceXAI 图像模型名称；不传则优先取 XAI_IMAGE_MODEL，再用默认值 grok-imagine-image-2.0", "en": "SpaceXAI image model name; falls back to XAI_IMAGE_MODEL, then grok-imagine-image-2.0" , "ru": "Название модели изображений SpaceXAI; при отсутствии берётся XAI_IMAGE_MODEL, затем grok-imagine-image-2.0"}, "type": "string", "required": false },
+        { "name": "aspect_ratio", "description": { "zh": "画布宽高比，例如 9:16 或 2:3；只控制画面形状，不控制清晰度（可选）", "en": "Canvas aspect ratio, e.g. 9:16 or 2:3; controls shape, not detail (optional)" , "ru": "Соотношение сторон холста, например 9:16 или 2:3; управляет формой, а не детализацией (необязательно)"}, "type": "string", "required": false },
+        { "name": "resolution", "description": { "zh": "输出分辨率档位，可选 1k、2k 或 4k；控制像素与细节量，不改变宽高比（可选）", "en": "Output resolution tier: 1k, 2k, or 4k; controls pixel detail without changing aspect ratio (optional)" , "ru": "Уровень разрешения вывода: 1k, 2k или 4k; управляет детализацией пикселей без изменения соотношения сторон (необязательно)"}, "type": "string", "required": false },
+        { "name": "quality", "description": { "zh": "生成质量档位，可选 low、medium 或 auto；影响质量、耗时与成本，不改变宽高比或分辨率（可选）", "en": "Generation quality: low, medium, or auto; affects quality, latency, and cost, not dimensions (optional)" , "ru": "Качество генерации: low, medium или auto; влияет на качество, задержку и стоимость, но не на размеры (необязательно)"}, "type": "string", "required": false },
+        { "name": "image_urls", "description": { "zh": "参考图公网 URL 数组（可选；图生图用）。支持字符串数组、JSON 字符串或逗号分隔字符串，最多 5 张", "en": "Public reference image URLs for image-to-image (optional). Accepts a string array, JSON string, or comma-separated string. Up to 5 images." , "ru": "Публичные URL опорных изображений для генерации по изображению (необязательно). Принимает массив строк, строку JSON или строку с разделителями-запятыми. До 5 изображений."}, "type": "array", "required": false },
+        { "name": "image_paths", "description": { "zh": "参考图本地路径数组（可选；图生图用，会转成 data URI，不必先上传图床）。支持字符串数组、JSON 字符串或逗号分隔字符串，最多 5 张", "en": "Local reference image paths for image-to-image (optional; converted to data URIs, no image host required). Accepts a string array, JSON string, or comma-separated string. Up to 5 images." , "ru": "Локальные пути опорных изображений для генерации по изображению (необязательно; преобразуются в data URI, хостинг изображений не требуется). Принимает массив строк, строку JSON или строку с разделителями-запятыми. До 5 изображений."}, "type": "array", "required": false },
+        { "name": "file_name", "description": { "zh": "自定义保存到本地的文件名（不含路径和扩展名）", "en": "Custom output file name (without path or extension)" , "ru": "Пользовательское имя выходного файла (без пути и расширения)"}, "type": "string", "required": false }
       ]
     },
     {
@@ -68,19 +68,19 @@
       "description": {
         "zh": "根据提示词调用 SpaceXAI 视频生成 API 生成视频，支持文生视频、图生视频和视频编辑，轮询完成后下载到本地并返回本地视频链接提示。",
         "en": "Generate a video with the SpaceXAI video API. Supports text-to-video, image-to-video, and video editing. Polls until completion, downloads locally, and returns local video link hints."
-      },
+      , "ru": "Генерация видео с помощью API видео SpaceXAI. Поддерживает генерацию по тексту, генерацию по изображению и редактирование видео. Выполняет опрос до завершения, загружает локально и возвращает подсказки с локальными ссылками на видео."},
       "parameters": [
-        { "name": "prompt", "description": { "zh": "视频提示词（支持多行）", "en": "Multiline video prompt" }, "type": "string", "required": true },
-        { "name": "model", "description": { "zh": "视频模型；不传则优先取 XAI_VIDEO_MODEL，再用默认值 grok-imagine-video", "en": "Video model; falls back to XAI_VIDEO_MODEL, then grok-imagine-video" }, "type": "string", "required": false },
-        { "name": "aspect_ratio", "description": { "zh": "输出比例，可选 1:1、16:9、9:16、4:3、3:4、3:2、2:3；默认 16:9；视频编辑模式不支持", "en": "Output aspect ratio. Supported: 1:1, 16:9, 9:16, 4:3, 3:4, 3:2, 2:3. Defaults to 16:9; not supported for video editing." }, "type": "string", "required": false },
-        { "name": "resolution", "description": { "zh": "输出分辨率，仅支持 480p 或 720p；默认 480p；视频编辑模式不支持", "en": "Output resolution, only 480p or 720p. Defaults to 480p; not supported for video editing." }, "type": "string", "required": false },
-        { "name": "duration", "description": { "zh": "输出时长，支持 1-15 秒；默认 5；视频编辑模式不支持", "en": "Output duration from 1 to 15 seconds. Defaults to 5; not supported for video editing." }, "type": "number", "required": false },
-        { "name": "image_url", "description": { "zh": "图生视频输入图 URL（可选）", "en": "Input image URL for image-to-video (optional)" }, "type": "string", "required": false },
-        { "name": "image_path", "description": { "zh": "图生视频输入图本地路径（可选，会转成 data URL）", "en": "Local input image path for image-to-video (optional; converted to a data URL)" }, "type": "string", "required": false },
-        { "name": "video_url", "description": { "zh": "视频编辑输入视频 URL（可选）", "en": "Input video URL for video editing (optional)" }, "type": "string", "required": false },
-        { "name": "file_name", "description": { "zh": "自定义保存到本地的文件名（不含路径和扩展名）", "en": "Custom output file name (without path or extension)" }, "type": "string", "required": false },
-        { "name": "poll_interval_ms", "description": { "zh": "轮询间隔毫秒数，默认 5000", "en": "Polling interval in milliseconds, default 5000" }, "type": "number", "required": false },
-        { "name": "max_wait_time_ms", "description": { "zh": "最大等待毫秒数，默认 600000", "en": "Maximum wait time in milliseconds, default 600000" }, "type": "number", "required": false }
+        { "name": "prompt", "description": { "zh": "视频提示词（支持多行）", "en": "Multiline video prompt" , "ru": "Многострочный промпт видео"}, "type": "string", "required": true },
+        { "name": "model", "description": { "zh": "视频模型；不传则优先取 XAI_VIDEO_MODEL，再用默认值 grok-imagine-video", "en": "Video model; falls back to XAI_VIDEO_MODEL, then grok-imagine-video" , "ru": "Модель видео; при отсутствии берётся XAI_VIDEO_MODEL, затем grok-imagine-video"}, "type": "string", "required": false },
+        { "name": "aspect_ratio", "description": { "zh": "输出比例，可选 1:1、16:9、9:16、4:3、3:4、3:2、2:3；默认 16:9；视频编辑模式不支持", "en": "Output aspect ratio. Supported: 1:1, 16:9, 9:16, 4:3, 3:4, 3:2, 2:3. Defaults to 16:9; not supported for video editing." , "ru": "Соотношение сторон вывода. Поддерживаются: 1:1, 16:9, 9:16, 4:3, 3:4, 3:2, 2:3. По умолчанию 16:9; не поддерживается для редактирования видео."}, "type": "string", "required": false },
+        { "name": "resolution", "description": { "zh": "输出分辨率，仅支持 480p 或 720p；默认 480p；视频编辑模式不支持", "en": "Output resolution, only 480p or 720p. Defaults to 480p; not supported for video editing." , "ru": "Разрешение вывода, только 480p или 720p. По умолчанию 480p; не поддерживается для редактирования видео."}, "type": "string", "required": false },
+        { "name": "duration", "description": { "zh": "输出时长，支持 1-15 秒；默认 5；视频编辑模式不支持", "en": "Output duration from 1 to 15 seconds. Defaults to 5; not supported for video editing." , "ru": "Длительность вывода от 1 до 15 секунд. По умолчанию 5; не поддерживается для редактирования видео."}, "type": "number", "required": false },
+        { "name": "image_url", "description": { "zh": "图生视频输入图 URL（可选）", "en": "Input image URL for image-to-video (optional)" , "ru": "URL входного изображения для генерации видео по изображению (необязательно)"}, "type": "string", "required": false },
+        { "name": "image_path", "description": { "zh": "图生视频输入图本地路径（可选，会转成 data URL）", "en": "Local input image path for image-to-video (optional; converted to a data URL)" , "ru": "Локальный путь входного изображения для генерации видео по изображению (необязательно; преобразуется в data URL)"}, "type": "string", "required": false },
+        { "name": "video_url", "description": { "zh": "视频编辑输入视频 URL（可选）", "en": "Input video URL for video editing (optional)" , "ru": "URL входного видео для редактирования видео (необязательно)"}, "type": "string", "required": false },
+        { "name": "file_name", "description": { "zh": "自定义保存到本地的文件名（不含路径和扩展名）", "en": "Custom output file name (without path or extension)" , "ru": "Пользовательское имя выходного файла (без пути и расширения)"}, "type": "string", "required": false },
+        { "name": "poll_interval_ms", "description": { "zh": "轮询间隔毫秒数，默认 5000", "en": "Polling interval in milliseconds, default 5000" , "ru": "Интервал опроса в миллисекундах, по умолчанию 5000"}, "type": "number", "required": false },
+        { "name": "max_wait_time_ms", "description": { "zh": "最大等待毫秒数，默认 600000", "en": "Maximum wait time in milliseconds, default 600000" , "ru": "Максимальное время ожидания в миллисекундах, по умолчанию 600000"}, "type": "number", "required": false }
       ]
     }
   ]

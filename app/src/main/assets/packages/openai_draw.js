@@ -6,11 +6,11 @@
   "display_name": {
       "zh": "OpenAI 绘图",
       "en": "OpenAI Draw"
-  },
+  , "ru": "Рисование OpenAI"},
   "description": {
     "zh": "使用 OpenAI 格式图像接口生成或编辑图片，支持 GPT Image 2.6 GIF 动图。支持公网 URL 和本地参考图，保存原始图片或动图到 /sdcard/Download/Operit/plugins/draw/openai_draw/draws/，并返回 Markdown 图片提示。",
     "en": "Generate or edit images with an OpenAI-compatible API, including animated GIFs with GPT Image 2.6. Accepts public URLs and local reference images. Saves original image or animation bytes to /sdcard/Download/Operit/plugins/draw/openai_draw/draws/ and returns a Markdown image reference."
-  },
+  , "ru": "Генерация или редактирование изображений через API, совместимый с OpenAI, включая анимированные GIF с помощью GPT Image 2.6. Принимает публичные URL и локальные опорные изображения. Сохраняет исходные байты изображения или анимации в /sdcard/Download/Operit/plugins/draw/openai_draw/draws/ и возвращает ссылку на изображение в Markdown."},
   "category": "Draw",
   "env": [
     {
@@ -18,7 +18,7 @@
       "description": {
         "zh": "OpenAI API Key（必填）",
         "en": "OpenAI API key (required)"
-      },
+      , "ru": "Ключ API OpenAI (обязательно)"},
       "required": true
     },
     {
@@ -26,7 +26,7 @@
       "description": {
         "zh": "OpenAI API Base URL（可选，不填则默认 https://api.openai.com ）",
         "en": "OpenAI API base URL (optional; defaults to https://api.openai.com)"
-      },
+      , "ru": "Базовый URL API OpenAI (необязательно; по умолчанию https://api.openai.com)"},
       "required": false
     },
     {
@@ -34,7 +34,7 @@
       "description": {
         "zh": "默认绘图模型（可选；当 draw_image 未传 model 时使用）。GPT Image 2.6：gpt-image-2.6-sunburst / gpt-image-2.6-flare；GIF 需要对应模型的动图访问权限",
         "en": "Default image model (optional; used when draw_image does not pass model). GPT Image 2.6: gpt-image-2.6-sunburst / gpt-image-2.6-flare. GIF output requires animation access for the selected model."
-      },
+      , "ru": "Модель изображения по умолчанию (необязательно; используется, когда draw_image не передаёт модель). GPT Image 2.6: gpt-image-2.6-sunburst / gpt-image-2.6-flare. Для вывода GIF требуется доступ к анимации выбранной модели."},
       "required": false
     }
   ],
@@ -44,21 +44,21 @@
       "description": {
         "zh": "生成或编辑图片。使用 gpt-image-2.6-sunburst / gpt-image-2.6-flare 并设置 output_format=gif 可生成循环动图，提示词中描述动作和循环。image_urls / image_paths 提供参考图；结果保存到本地并返回 Markdown。",
         "en": "Generate or edit images. Use gpt-image-2.6-sunburst / gpt-image-2.6-flare with output_format=gif for animated loops; describe the motion and loop in the prompt. Supply reference images with image_urls / image_paths. Saves locally and returns Markdown."
-      },
+      , "ru": "Генерация или редактирование изображений. Используйте gpt-image-2.6-sunburst / gpt-image-2.6-flare с output_format=gif для зацикленных анимаций; опишите движение и цикл в промпте. Передавайте опорные изображения через image_urls / image_paths. Сохраняет локально и возвращает Markdown."},
       "parameters": [
-        { "name": "prompt", "description": { "zh": "绘图或编辑提示词（英文或中文皆可）", "en": "Prompt for image generation or editing (Chinese or English)" }, "type": "string", "required": true },
-        { "name": "model", "description": { "zh": "模型名称（可选；不传则使用环境变量 OPENAI_IMAGE_MODEL，再不行使用默认值）", "en": "Model name (optional; falls back to env OPENAI_IMAGE_MODEL, then default)" }, "type": "string", "required": false },
-        { "name": "size", "description": { "zh": "图片或动图单帧尺寸，例如 1024x1024 或 auto。GIF 推荐 auto；自定义 GIF 宽高须为 16 的倍数，且符合模型总像素限制", "en": "Image or GIF frame size, e.g. 1024x1024 or auto. For GIF, auto is recommended; custom dimensions must be multiples of 16 and fit the model pixel budget." }, "type": "string", "required": false },
-        { "name": "quality", "description": { "zh": "图片质量（可选；不传则使用接口默认值）。GPT Image 支持 low / medium / high / auto，gpt-image-2.5 系列额外支持 xhigh / max", "en": "Image quality (optional; omitted means the API default). GPT Image supports low / medium / high / auto; the gpt-image-2.5 series also supports xhigh / max" }, "type": "string", "required": false },
-        { "name": "background", "description": { "zh": "背景（可选）：auto / opaque / transparent。transparent 仅用于支持透明背景的模型和 png / webp 输出", "en": "Background (optional): auto / opaque / transparent. transparent requires model support and png / webp output." }, "type": "string", "required": false },
-        { "name": "output_format", "description": { "zh": "输出格式：png / jpeg / webp / gif；默认 png。GPT Image 2.6 使用 gif 生成动图，保存文件扩展名与格式一致", "en": "Output format: png / jpeg / webp / gif; default png. Use gif with GPT Image 2.6 for animation. The saved extension matches the format." }, "type": "string", "required": false },
-        { "name": "frame_count", "description": { "zh": "仅用于 gif：2–16 帧的整数，不传则由接口使用默认 9 帧", "en": "GIF only: integer from 2 to 16; the API defaults to 9 frames when omitted." }, "type": "number", "required": false },
-        { "name": "frame_duration_ms", "description": { "zh": "仅用于 gif：每帧毫秒数，整数且至少 20；推荐 20–2000，接口默认 200，编码按 10 ms 取整", "en": "GIF only: integer milliseconds per frame, at least 20; recommended 20–2000. The API defaults to 200 and encodes delays rounded to 10 ms." }, "type": "number", "required": false },
-        { "name": "complexity", "description": { "zh": "GPT Image 2.6 规划复杂度：low / medium / high；与图片 quality 独立。不传使用模型默认值", "en": "GPT Image 2.6 planning complexity: low / medium / high, independent of rendering quality. Omit to use the model default." }, "type": "string", "required": false },
-        { "name": "image_urls", "description": { "zh": "参考图公网 URL 数组（可选；图生图用）。支持字符串数组、JSON 字符串或逗号分隔字符串", "en": "Public reference image URLs for image-to-image (optional). Accepts a string array, JSON string, or comma-separated string." }, "type": "array", "required": false },
-        { "name": "image_paths", "description": { "zh": "参考图本地路径数组（可选；图生图用，直接 multipart 上传，不必先上床）。支持字符串数组、JSON 字符串或逗号分隔字符串", "en": "Local reference image paths for image-to-image (optional; uploaded as multipart, no image host required). Accepts a string array, JSON string, or comma-separated string." }, "type": "array", "required": false },
-        { "name": "file_name", "description": { "zh": "自定义保存到本地的文件名（不含路径和扩展名）", "en": "Custom output file name (without path or extension)" }, "type": "string", "required": false },
-        { "name": "api_base_url", "description": { "zh": "OpenAI API Base URL（不传则取环境变量 OPENAI_API_BASE_URL 或默认 https://api.openai.com ）", "en": "OpenAI API base URL (optional; falls back to env OPENAI_API_BASE_URL or https://api.openai.com)" }, "type": "string", "required": false }
+        { "name": "prompt", "description": { "zh": "绘图或编辑提示词（英文或中文皆可）", "en": "Prompt for image generation or editing (Chinese or English)" , "ru": "Промпт для генерации или редактирования изображения (на китайском или английском)"}, "type": "string", "required": true },
+        { "name": "model", "description": { "zh": "模型名称（可选；不传则使用环境变量 OPENAI_IMAGE_MODEL，再不行使用默认值）", "en": "Model name (optional; falls back to env OPENAI_IMAGE_MODEL, then default)" , "ru": "Название модели (необязательно; при отсутствии берётся из переменной окружения OPENAI_IMAGE_MODEL, затем значение по умолчанию)"}, "type": "string", "required": false },
+        { "name": "size", "description": { "zh": "图片或动图单帧尺寸，例如 1024x1024 或 auto。GIF 推荐 auto；自定义 GIF 宽高须为 16 的倍数，且符合模型总像素限制", "en": "Image or GIF frame size, e.g. 1024x1024 or auto. For GIF, auto is recommended; custom dimensions must be multiples of 16 and fit the model pixel budget." , "ru": "Размер кадра изображения или GIF, например 1024x1024 или auto. Для GIF рекомендуется auto; произвольные размеры должны быть кратны 16 и укладываться в бюджет пикселей модели."}, "type": "string", "required": false },
+        { "name": "quality", "description": { "zh": "图片质量（可选；不传则使用接口默认值）。GPT Image 支持 low / medium / high / auto，gpt-image-2.5 系列额外支持 xhigh / max", "en": "Image quality (optional; omitted means the API default). GPT Image supports low / medium / high / auto; the gpt-image-2.5 series also supports xhigh / max" , "ru": "Качество изображения (необязательно; если не указано, используется значение API по умолчанию). GPT Image поддерживает low / medium / high / auto; серия gpt-image-2.5 также поддерживает xhigh / max"}, "type": "string", "required": false },
+        { "name": "background", "description": { "zh": "背景（可选）：auto / opaque / transparent。transparent 仅用于支持透明背景的模型和 png / webp 输出", "en": "Background (optional): auto / opaque / transparent. transparent requires model support and png / webp output." , "ru": "Фон (необязательно): auto / opaque / transparent. Для transparent требуются поддержка модели и вывод png / webp."}, "type": "string", "required": false },
+        { "name": "output_format", "description": { "zh": "输出格式：png / jpeg / webp / gif；默认 png。GPT Image 2.6 使用 gif 生成动图，保存文件扩展名与格式一致", "en": "Output format: png / jpeg / webp / gif; default png. Use gif with GPT Image 2.6 for animation. The saved extension matches the format." , "ru": "Формат вывода: png / jpeg / webp / gif; по умолчанию png. Для анимации используйте gif с GPT Image 2.6. Расширение сохранённого файла соответствует формату."}, "type": "string", "required": false },
+        { "name": "frame_count", "description": { "zh": "仅用于 gif：2–16 帧的整数，不传则由接口使用默认 9 帧", "en": "GIF only: integer from 2 to 16; the API defaults to 9 frames when omitted." , "ru": "Только для GIF: целое число от 2 до 16; если не указано, API использует 9 кадров по умолчанию."}, "type": "number", "required": false },
+        { "name": "frame_duration_ms", "description": { "zh": "仅用于 gif：每帧毫秒数，整数且至少 20；推荐 20–2000，接口默认 200，编码按 10 ms 取整", "en": "GIF only: integer milliseconds per frame, at least 20; recommended 20–2000. The API defaults to 200 and encodes delays rounded to 10 ms." , "ru": "Только для GIF: целое число миллисекунд на кадр, не менее 20; рекомендуется 20–2000. По умолчанию API использует 200 и кодирует задержки с округлением до 10 мс."}, "type": "number", "required": false },
+        { "name": "complexity", "description": { "zh": "GPT Image 2.6 规划复杂度：low / medium / high；与图片 quality 独立。不传使用模型默认值", "en": "GPT Image 2.6 planning complexity: low / medium / high, independent of rendering quality. Omit to use the model default." , "ru": "Сложность планирования GPT Image 2.6: low / medium / high, не зависит от качества рендеринга. Не указывайте, чтобы использовать значение модели по умолчанию."}, "type": "string", "required": false },
+        { "name": "image_urls", "description": { "zh": "参考图公网 URL 数组（可选；图生图用）。支持字符串数组、JSON 字符串或逗号分隔字符串", "en": "Public reference image URLs for image-to-image (optional). Accepts a string array, JSON string, or comma-separated string." , "ru": "Публичные URL опорных изображений для генерации по изображению (необязательно). Принимает массив строк, строку JSON или строку с разделителями-запятыми."}, "type": "array", "required": false },
+        { "name": "image_paths", "description": { "zh": "参考图本地路径数组（可选；图生图用，直接 multipart 上传，不必先上床）。支持字符串数组、JSON 字符串或逗号分隔字符串", "en": "Local reference image paths for image-to-image (optional; uploaded as multipart, no image host required). Accepts a string array, JSON string, or comma-separated string." , "ru": "Локальные пути опорных изображений для генерации по изображению (необязательно; загружаются как multipart, хостинг изображений не требуется). Принимает массив строк, строку JSON или строку с разделителями-запятыми."}, "type": "array", "required": false },
+        { "name": "file_name", "description": { "zh": "自定义保存到本地的文件名（不含路径和扩展名）", "en": "Custom output file name (without path or extension)" , "ru": "Пользовательское имя выходного файла (без пути и расширения)"}, "type": "string", "required": false },
+        { "name": "api_base_url", "description": { "zh": "OpenAI API Base URL（不传则取环境变量 OPENAI_API_BASE_URL 或默认 https://api.openai.com ）", "en": "OpenAI API base URL (optional; falls back to env OPENAI_API_BASE_URL or https://api.openai.com)" , "ru": "Базовый URL API OpenAI (необязательно; при отсутствии берётся из переменной окружения OPENAI_API_BASE_URL или https://api.openai.com)"}, "type": "string", "required": false }
       ]
     }
   ]

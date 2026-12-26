@@ -6,18 +6,18 @@
   "display_name": {
       "zh": "Qwen 绘图",
       "en": "Qwen Draw"
-  },
+  , "ru": "Рисование Qwen"},
   "description": {
     "zh": "使用阿里云百炼/DashScope 画图。无参考图走文生图异步任务；传入 image_urls 或 image_paths 时走图生图（1-3 张参考图，本地图转成 data URI）。结果保存到 /sdcard/Download/Operit/plugins/draw/qwen_draw/draws/，并返回 Markdown 图片提示。",
     "en": "Generate images via Alibaba Cloud Model Studio (DashScope). Text-to-image uses the async task API; image-to-image accepts 1-3 reference images via image_urls or local image_paths (local files are sent as data URIs). Saves to /sdcard/Download/Operit/plugins/draw/qwen_draw/draws/ and returns a Markdown image reference."
-  },
+  , "ru": "Генерация изображений через Alibaba Cloud Model Studio (DashScope). Генерация по тексту использует API асинхронных задач; генерация по изображению принимает 1–3 опорных изображения через image_urls или локальные image_paths (локальные файлы отправляются как data URI). Сохраняет в /sdcard/Download/Operit/plugins/draw/qwen_draw/draws/ и возвращает ссылку на изображение в Markdown."},
   "env": [
     {
       "name": "DASHSCOPE_API_KEY",
       "description": {
         "zh": "DashScope API Key（必填）",
         "en": "DashScope API key (required)"
-      },
+      , "ru": "Ключ API DashScope (обязательно)"},
       "required": true
     },
     {
@@ -25,7 +25,7 @@
       "description": {
         "zh": "DashScope API Base URL（可选，不填则默认 https://dashscope.aliyuncs.com；国际站可用 https://dashscope-intl.aliyuncs.com）",
         "en": "DashScope API base URL (optional; defaults to https://dashscope.aliyuncs.com; intl: https://dashscope-intl.aliyuncs.com)"
-      },
+      , "ru": "Базовый URL API DashScope (необязательно; по умолчанию https://dashscope.aliyuncs.com; международный: https://dashscope-intl.aliyuncs.com)"},
       "required": false
     },
     {
@@ -33,7 +33,7 @@
       "description": {
         "zh": "默认文生图模型（可选；当 draw_image 未传 model 且无参考图时使用，例如 qwen-image-plus 或 wan2.2-t2i-flash）",
         "en": "Default text-to-image model (optional; used when draw_image omits model and no reference images are given), e.g. qwen-image-plus or wan2.2-t2i-flash"
-      },
+      , "ru": "Модель генерации по тексту по умолчанию (необязательно; используется, когда draw_image не передаёт модель и опорные изображения не заданы), например qwen-image-plus или wan2.2-t2i-flash"},
       "required": false
     },
     {
@@ -41,7 +41,7 @@
       "description": {
         "zh": "默认图生图/图像编辑模型（可选；当传入参考图且未传 model 时使用，默认 qwen-image-edit-plus）",
         "en": "Default image-edit model (optional; used when reference images are given and model is omitted, default qwen-image-edit-plus)"
-      },
+      , "ru": "Модель редактирования изображений по умолчанию (необязательно; используется, когда заданы опорные изображения, а модель не указана; по умолчанию qwen-image-edit-plus)"},
       "required": false
     }
   ],
@@ -52,21 +52,21 @@
       "description": {
         "zh": "根据提示词调用 DashScope 生成或编辑图片。传入 image_urls 或 image_paths 时走图生图（1-3 张，本地图转 data URI）。保存到本地并返回 Markdown 图片提示。",
         "en": "Generate or edit an image via DashScope. Pass image_urls or image_paths for image-to-image (1-3 images; local files are sent as data URIs). Saves locally and returns a Markdown image reference."
-      },
+      , "ru": "Генерация или редактирование изображения через DashScope. Для генерации по изображению передайте image_urls или image_paths (1–3 изображения; локальные файлы отправляются как data URI). Сохраняет локально и возвращает ссылку на изображение в Markdown."},
       "parameters": [
-        { "name": "prompt", "description": { "zh": "绘图或编辑提示词（英文或中文皆可）", "en": "Prompt for image generation or editing (Chinese or English)" }, "type": "string", "required": true },
-        { "name": "model", "description": { "zh": "模型名称（可选；文生图默认 QWEN_IMAGE_MODEL / qwen-image-plus，图生图默认 QWEN_IMAGE_EDIT_MODEL / qwen-image-edit-plus）", "en": "Model name (optional; text-to-image falls back to QWEN_IMAGE_MODEL / qwen-image-plus, image-to-image to QWEN_IMAGE_EDIT_MODEL / qwen-image-edit-plus)" }, "type": "string", "required": false },
-        { "name": "size", "description": { "zh": "输出图像分辨率，如 '1664*928' 或 '1024x1024'（可选；部分编辑模型可能不支持）", "en": "Output image resolution, e.g. '1664*928' or '1024x1024' (optional; some edit models may not support it)" }, "type": "string", "required": false },
-        { "name": "n", "description": { "zh": "生成图片数量（可选，默认 1）", "en": "Number of images (optional; default 1)" }, "type": "number", "required": false },
-        { "name": "negative_prompt", "description": { "zh": "负面提示词（可选）", "en": "Negative prompt (optional)" }, "type": "string", "required": false },
-        { "name": "prompt_extend", "description": { "zh": "是否开启 prompt 智能改写（可选，默认 true）", "en": "Enable prompt extension (optional; default true)" }, "type": "boolean", "required": false },
-        { "name": "watermark", "description": { "zh": "是否加水印（可选，默认 false）", "en": "Enable watermark (optional; default false)" }, "type": "boolean", "required": false },
-        { "name": "image_urls", "description": { "zh": "参考图公网 URL 数组（可选；图生图用，最多 3 张）。支持字符串数组、JSON 字符串或逗号分隔字符串", "en": "Public reference image URLs for image-to-image (optional, up to 3). Accepts a string array, JSON string, or comma-separated string." }, "type": "array", "required": false },
-        { "name": "image_paths", "description": { "zh": "参考图本地路径数组（可选；图生图用，会转成 data URI，最多 3 张）", "en": "Local reference image paths for image-to-image (optional; converted to data URIs, up to 3)" }, "type": "array", "required": false },
-        { "name": "file_name", "description": { "zh": "自定义保存到本地的文件名（不含路径和扩展名）", "en": "Custom output file name (without path or extension)" }, "type": "string", "required": false },
-        { "name": "api_base_url", "description": { "zh": "DashScope API Base URL（不传则取环境变量 DASHSCOPE_API_BASE_URL 或默认 https://dashscope.aliyuncs.com ）", "en": "DashScope API base URL (optional; falls back to env DASHSCOPE_API_BASE_URL or https://dashscope.aliyuncs.com)" }, "type": "string", "required": false },
-        { "name": "poll_interval_ms", "description": { "zh": "轮询间隔（毫秒），默认 2000", "en": "Polling interval (milliseconds), default 2000" }, "type": "number", "required": false },
-        { "name": "max_wait_time_ms", "description": { "zh": "最长等待时间（毫秒），默认 10 分钟", "en": "Max wait time (milliseconds), default 10 minutes" }, "type": "number", "required": false }
+        { "name": "prompt", "description": { "zh": "绘图或编辑提示词（英文或中文皆可）", "en": "Prompt for image generation or editing (Chinese or English)" , "ru": "Промпт для генерации или редактирования изображения (на китайском или английском)"}, "type": "string", "required": true },
+        { "name": "model", "description": { "zh": "模型名称（可选；文生图默认 QWEN_IMAGE_MODEL / qwen-image-plus，图生图默认 QWEN_IMAGE_EDIT_MODEL / qwen-image-edit-plus）", "en": "Model name (optional; text-to-image falls back to QWEN_IMAGE_MODEL / qwen-image-plus, image-to-image to QWEN_IMAGE_EDIT_MODEL / qwen-image-edit-plus)" , "ru": "Название модели (необязательно; для генерации по тексту при отсутствии берётся QWEN_IMAGE_MODEL / qwen-image-plus, для генерации по изображению — QWEN_IMAGE_EDIT_MODEL / qwen-image-edit-plus)"}, "type": "string", "required": false },
+        { "name": "size", "description": { "zh": "输出图像分辨率，如 '1664*928' 或 '1024x1024'（可选；部分编辑模型可能不支持）", "en": "Output image resolution, e.g. '1664*928' or '1024x1024' (optional; some edit models may not support it)" , "ru": "Разрешение выходного изображения, например '1664*928' или '1024x1024' (необязательно; некоторые модели редактирования могут его не поддерживать)"}, "type": "string", "required": false },
+        { "name": "n", "description": { "zh": "生成图片数量（可选，默认 1）", "en": "Number of images (optional; default 1)" , "ru": "Количество изображений (необязательно; по умолчанию 1)"}, "type": "number", "required": false },
+        { "name": "negative_prompt", "description": { "zh": "负面提示词（可选）", "en": "Negative prompt (optional)" , "ru": "Негативный промпт (необязательно)"}, "type": "string", "required": false },
+        { "name": "prompt_extend", "description": { "zh": "是否开启 prompt 智能改写（可选，默认 true）", "en": "Enable prompt extension (optional; default true)" , "ru": "Включить расширение промпта (необязательно; по умолчанию true)"}, "type": "boolean", "required": false },
+        { "name": "watermark", "description": { "zh": "是否加水印（可选，默认 false）", "en": "Enable watermark (optional; default false)" , "ru": "Включить водяной знак (необязательно; по умолчанию false)"}, "type": "boolean", "required": false },
+        { "name": "image_urls", "description": { "zh": "参考图公网 URL 数组（可选；图生图用，最多 3 张）。支持字符串数组、JSON 字符串或逗号分隔字符串", "en": "Public reference image URLs for image-to-image (optional, up to 3). Accepts a string array, JSON string, or comma-separated string." , "ru": "Публичные URL опорных изображений для генерации по изображению (необязательно, до 3). Принимает массив строк, строку JSON или строку с разделителями-запятыми."}, "type": "array", "required": false },
+        { "name": "image_paths", "description": { "zh": "参考图本地路径数组（可选；图生图用，会转成 data URI，最多 3 张）", "en": "Local reference image paths for image-to-image (optional; converted to data URIs, up to 3)" , "ru": "Локальные пути опорных изображений для генерации по изображению (необязательно; преобразуются в data URI, до 3)"}, "type": "array", "required": false },
+        { "name": "file_name", "description": { "zh": "自定义保存到本地的文件名（不含路径和扩展名）", "en": "Custom output file name (without path or extension)" , "ru": "Пользовательское имя выходного файла (без пути и расширения)"}, "type": "string", "required": false },
+        { "name": "api_base_url", "description": { "zh": "DashScope API Base URL（不传则取环境变量 DASHSCOPE_API_BASE_URL 或默认 https://dashscope.aliyuncs.com ）", "en": "DashScope API base URL (optional; falls back to env DASHSCOPE_API_BASE_URL or https://dashscope.aliyuncs.com)" , "ru": "Базовый URL API DashScope (необязательно; при отсутствии берётся из переменной окружения DASHSCOPE_API_BASE_URL или https://dashscope.aliyuncs.com)"}, "type": "string", "required": false },
+        { "name": "poll_interval_ms", "description": { "zh": "轮询间隔（毫秒），默认 2000", "en": "Polling interval (milliseconds), default 2000" , "ru": "Интервал опроса (в миллисекундах), по умолчанию 2000"}, "type": "number", "required": false },
+        { "name": "max_wait_time_ms", "description": { "zh": "最长等待时间（毫秒），默认 10 分钟", "en": "Max wait time (milliseconds), default 10 minutes" , "ru": "Максимальное время ожидания (в миллисекундах), по умолчанию 10 минут"}, "type": "number", "required": false }
       ]
     }
   ]

@@ -5,11 +5,11 @@
   "display_name": {
     "zh": "硅基流动绘图",
     "en": "SiliconFlow Draw"
-  },
+  , "ru": "Рисование SiliconFlow"},
   "description": {
     "zh": "使用 SiliconFlow 官方图像与视频接口生成图片和视频。图片默认走 /v1/images/generations；传入 image_urls 或 image_paths 时走图生图（本地图转 data URI）。视频走 /v1/video/submit + /v1/video/status。生成结果会立即下载到本地。",
     "en": "Generate images and videos with SiliconFlow official APIs. Images default to /v1/images/generations; image-to-image uses image_urls or local image_paths (local files become data URIs). Videos use /v1/video/submit + /v1/video/status. Generated assets are downloaded locally immediately."
-  },
+  , "ru": "Генерация изображений и видео через официальные API SiliconFlow. Изображения по умолчанию используют /v1/images/generations; генерация по изображению использует image_urls или локальные image_paths (локальные файлы становятся data URI). Видео используют /v1/video/submit + /v1/video/status. Сгенерированные файлы загружаются локально сразу."},
   "category": "Draw",
   "env": [
     {
@@ -17,7 +17,7 @@
       "description": {
         "zh": "SiliconFlow API Key（必填）",
         "en": "SiliconFlow API key (required)"
-      },
+      , "ru": "Ключ API SiliconFlow (обязательно)"},
       "required": true
     },
     {
@@ -25,7 +25,7 @@
       "description": {
         "zh": "SiliconFlow API Base URL（可选，不填默认 https://api.siliconflow.cn ）",
         "en": "SiliconFlow API base URL (optional; defaults to https://api.siliconflow.cn)"
-      },
+      , "ru": "Базовый URL API SiliconFlow (необязательно; по умолчанию https://api.siliconflow.cn)"},
       "required": false
     },
     {
@@ -33,7 +33,7 @@
       "description": {
         "zh": "默认生图模型（可选；例如 Kwai-Kolors/Kolors、Qwen/Qwen-Image）",
         "en": "Default image model (optional), e.g. Kwai-Kolors/Kolors or Qwen/Qwen-Image"
-      },
+      , "ru": "Модель изображения по умолчанию (необязательно), например Kwai-Kolors/Kolors или Qwen/Qwen-Image"},
       "required": false
     },
     {
@@ -41,7 +41,7 @@
       "description": {
         "zh": "默认生视频模型（可选；例如 Wan-AI/Wan2.2-T2V-A14B 或 Wan-AI/Wan2.2-I2V-A14B）",
         "en": "Default video model (optional), e.g. Wan-AI/Wan2.2-T2V-A14B or Wan-AI/Wan2.2-I2V-A14B"
-      },
+      , "ru": "Модель видео по умолчанию (необязательно), например Wan-AI/Wan2.2-T2V-A14B или Wan-AI/Wan2.2-I2V-A14B"},
       "required": false
     }
   ],
@@ -51,20 +51,20 @@
       "description": {
         "zh": "调用 SiliconFlow 官方图片接口生图或图生图。传入 image_urls 或 image_paths 时走参考图编辑；本地图转 data URI。下载到本地并返回 Markdown 图片提示。",
         "en": "Generate or edit images with SiliconFlow. Pass image_urls or image_paths for image-to-image; local files are sent as data URIs. Downloads locally and returns Markdown image hints."
-      },
+      , "ru": "Генерация или редактирование изображений с помощью SiliconFlow. Для генерации по изображению передайте image_urls или image_paths; локальные файлы отправляются как data URI. Загружает локально и возвращает подсказки изображения в Markdown."},
       "parameters": [
-        { "name": "prompt", "description": { "zh": "生图或编辑提示词", "en": "Image prompt" }, "type": "string", "required": true },
-        { "name": "model", "description": { "zh": "模型名；不传则优先取 SILICONFLOW_IMAGE_MODEL。有参考图且未传 model 时默认 Qwen/Qwen-Image-Edit，否则 Kwai-Kolors/Kolors", "en": "Model name; falls back to SILICONFLOW_IMAGE_MODEL. With reference images and no model, defaults to Qwen/Qwen-Image-Edit, otherwise Kwai-Kolors/Kolors" }, "type": "string", "required": false },
-        { "name": "image_size", "description": { "zh": "图片尺寸，例如 1024x1024；未传时默认 1024x1024。Qwen 图像编辑模型不支持此参数", "en": "Image size, e.g. 1024x1024; defaults to 1024x1024. Qwen image-edit models do not support this parameter" }, "type": "string", "required": false },
-        { "name": "negative_prompt", "description": { "zh": "负面提示词（可选）", "en": "Negative prompt (optional)" }, "type": "string", "required": false },
-        { "name": "batch_size", "description": { "zh": "一次生成多少张图（可选）", "en": "Number of images to generate (optional)" }, "type": "number", "required": false },
-        { "name": "num_inference_steps", "description": { "zh": "推理步数（可选）", "en": "Inference steps (optional)" }, "type": "number", "required": false },
-        { "name": "guidance_scale", "description": { "zh": "提示词引导强度（可选）", "en": "Guidance scale (optional)" }, "type": "number", "required": false },
-        { "name": "seed", "description": { "zh": "随机种子（可选）", "en": "Seed (optional)" }, "type": "number", "required": false },
-        { "name": "image_urls", "description": { "zh": "参考图公网 URL 数组（可选；图生图用）。支持字符串数组、JSON 字符串或逗号分隔字符串", "en": "Public reference image URLs for image-to-image (optional). Accepts a string array, JSON string, or comma-separated string." }, "type": "array", "required": false },
-        { "name": "image_paths", "description": { "zh": "参考图本地路径数组（可选；图生图用，会转成 data URI）", "en": "Local reference image paths for image-to-image (optional; converted to data URIs)" }, "type": "array", "required": false },
-        { "name": "file_name", "description": { "zh": "本地保存文件名（不含扩展名）", "en": "Local output filename without extension" }, "type": "string", "required": false },
-        { "name": "api_base_url", "description": { "zh": "自定义 API Base URL（可选）", "en": "Custom API base URL (optional)" }, "type": "string", "required": false }
+        { "name": "prompt", "description": { "zh": "生图或编辑提示词", "en": "Image prompt" , "ru": "Промпт изображения"}, "type": "string", "required": true },
+        { "name": "model", "description": { "zh": "模型名；不传则优先取 SILICONFLOW_IMAGE_MODEL。有参考图且未传 model 时默认 Qwen/Qwen-Image-Edit，否则 Kwai-Kolors/Kolors", "en": "Model name; falls back to SILICONFLOW_IMAGE_MODEL. With reference images and no model, defaults to Qwen/Qwen-Image-Edit, otherwise Kwai-Kolors/Kolors" , "ru": "Название модели; при отсутствии берётся SILICONFLOW_IMAGE_MODEL. С опорными изображениями и без модели по умолчанию используется Qwen/Qwen-Image-Edit, иначе Kwai-Kolors/Kolors"}, "type": "string", "required": false },
+        { "name": "image_size", "description": { "zh": "图片尺寸，例如 1024x1024；未传时默认 1024x1024。Qwen 图像编辑模型不支持此参数", "en": "Image size, e.g. 1024x1024; defaults to 1024x1024. Qwen image-edit models do not support this parameter" , "ru": "Размер изображения, например 1024x1024; по умолчанию 1024x1024. Модели редактирования изображений Qwen не поддерживают этот параметр"}, "type": "string", "required": false },
+        { "name": "negative_prompt", "description": { "zh": "负面提示词（可选）", "en": "Negative prompt (optional)" , "ru": "Негативный промпт (необязательно)"}, "type": "string", "required": false },
+        { "name": "batch_size", "description": { "zh": "一次生成多少张图（可选）", "en": "Number of images to generate (optional)" , "ru": "Количество генерируемых изображений (необязательно)"}, "type": "number", "required": false },
+        { "name": "num_inference_steps", "description": { "zh": "推理步数（可选）", "en": "Inference steps (optional)" , "ru": "Шаги инференса (необязательно)"}, "type": "number", "required": false },
+        { "name": "guidance_scale", "description": { "zh": "提示词引导强度（可选）", "en": "Guidance scale (optional)" , "ru": "Коэффициент следования промпту (необязательно)"}, "type": "number", "required": false },
+        { "name": "seed", "description": { "zh": "随机种子（可选）", "en": "Seed (optional)" , "ru": "Начальное число (необязательно)"}, "type": "number", "required": false },
+        { "name": "image_urls", "description": { "zh": "参考图公网 URL 数组（可选；图生图用）。支持字符串数组、JSON 字符串或逗号分隔字符串", "en": "Public reference image URLs for image-to-image (optional). Accepts a string array, JSON string, or comma-separated string." , "ru": "Публичные URL опорных изображений для генерации по изображению (необязательно). Принимает массив строк, строку JSON или строку с разделителями-запятыми."}, "type": "array", "required": false },
+        { "name": "image_paths", "description": { "zh": "参考图本地路径数组（可选；图生图用，会转成 data URI）", "en": "Local reference image paths for image-to-image (optional; converted to data URIs)" , "ru": "Локальные пути опорных изображений для генерации по изображению (необязательно; преобразуются в data URI)"}, "type": "array", "required": false },
+        { "name": "file_name", "description": { "zh": "本地保存文件名（不含扩展名）", "en": "Local output filename without extension" , "ru": "Локальное имя выходного файла без расширения"}, "type": "string", "required": false },
+        { "name": "api_base_url", "description": { "zh": "自定义 API Base URL（可选）", "en": "Custom API base URL (optional)" , "ru": "Пользовательский базовый URL API (необязательно)"}, "type": "string", "required": false }
       ]
     },
     {
@@ -72,19 +72,19 @@
       "description": {
         "zh": "调用 SiliconFlow 官方视频生成接口生视频，轮询状态，下载到本地并返回本地视频链接提示。",
         "en": "Generate videos with SiliconFlow official video API, poll status, download locally, and return local video link hints."
-      },
+      , "ru": "Генерация видео с помощью официального API видео SiliconFlow, опрос статуса, загрузка локально и возврат подсказок с локальными ссылками на видео."},
       "parameters": [
-        { "name": "prompt", "description": { "zh": "生视频提示词", "en": "Video prompt" }, "type": "string", "required": true },
-        { "name": "model", "description": { "zh": "模型名；不传则优先取 SILICONFLOW_VIDEO_MODEL，若传了 image_url/image_path 默认走 Wan-AI/Wan2.2-I2V-A14B，否则默认 Wan-AI/Wan2.2-T2V-A14B", "en": "Model name; falls back to SILICONFLOW_VIDEO_MODEL. If image_url/image_path is provided, defaults to Wan-AI/Wan2.2-I2V-A14B; otherwise Wan-AI/Wan2.2-T2V-A14B" }, "type": "string", "required": false },
-        { "name": "image_size", "description": { "zh": "视频尺寸，可选 1280x720、720x1280、960x960；默认 1280x720", "en": "Video size: 1280x720, 720x1280, or 960x960; defaults to 1280x720" }, "type": "string", "required": false },
-        { "name": "negative_prompt", "description": { "zh": "负面提示词（可选）", "en": "Negative prompt (optional)" }, "type": "string", "required": false },
-        { "name": "image_url", "description": { "zh": "图生视频输入图 URL（可选）", "en": "Input image URL for image-to-video (optional)" }, "type": "string", "required": false },
-        { "name": "image_path", "description": { "zh": "图生视频输入图本地路径（可选，会转成 data URL 上传）", "en": "Local input image path for image-to-video (optional; converted to data URL)" }, "type": "string", "required": false },
-        { "name": "seed", "description": { "zh": "随机种子（可选）", "en": "Seed (optional)" }, "type": "number", "required": false },
-        { "name": "file_name", "description": { "zh": "本地保存文件名（不含扩展名）", "en": "Local output filename without extension" }, "type": "string", "required": false },
-        { "name": "api_base_url", "description": { "zh": "自定义 API Base URL（可选）", "en": "Custom API base URL (optional)" }, "type": "string", "required": false },
-        { "name": "poll_interval_ms", "description": { "zh": "轮询间隔毫秒数，默认 5000", "en": "Polling interval in ms, default 5000" }, "type": "number", "required": false },
-        { "name": "max_wait_time_ms", "description": { "zh": "最大等待毫秒数，默认 600000", "en": "Maximum wait time in ms, default 600000" }, "type": "number", "required": false }
+        { "name": "prompt", "description": { "zh": "生视频提示词", "en": "Video prompt" , "ru": "Промпт видео"}, "type": "string", "required": true },
+        { "name": "model", "description": { "zh": "模型名；不传则优先取 SILICONFLOW_VIDEO_MODEL，若传了 image_url/image_path 默认走 Wan-AI/Wan2.2-I2V-A14B，否则默认 Wan-AI/Wan2.2-T2V-A14B", "en": "Model name; falls back to SILICONFLOW_VIDEO_MODEL. If image_url/image_path is provided, defaults to Wan-AI/Wan2.2-I2V-A14B; otherwise Wan-AI/Wan2.2-T2V-A14B" , "ru": "Название модели; при отсутствии берётся SILICONFLOW_VIDEO_MODEL. Если задан image_url/image_path, по умолчанию используется Wan-AI/Wan2.2-I2V-A14B; иначе Wan-AI/Wan2.2-T2V-A14B"}, "type": "string", "required": false },
+        { "name": "image_size", "description": { "zh": "视频尺寸，可选 1280x720、720x1280、960x960；默认 1280x720", "en": "Video size: 1280x720, 720x1280, or 960x960; defaults to 1280x720" , "ru": "Размер видео: 1280x720, 720x1280 или 960x960; по умолчанию 1280x720"}, "type": "string", "required": false },
+        { "name": "negative_prompt", "description": { "zh": "负面提示词（可选）", "en": "Negative prompt (optional)" , "ru": "Негативный промпт (необязательно)"}, "type": "string", "required": false },
+        { "name": "image_url", "description": { "zh": "图生视频输入图 URL（可选）", "en": "Input image URL for image-to-video (optional)" , "ru": "URL входного изображения для генерации видео по изображению (необязательно)"}, "type": "string", "required": false },
+        { "name": "image_path", "description": { "zh": "图生视频输入图本地路径（可选，会转成 data URL 上传）", "en": "Local input image path for image-to-video (optional; converted to data URL)" , "ru": "Локальный путь входного изображения для генерации видео по изображению (необязательно; преобразуется в data URL)"}, "type": "string", "required": false },
+        { "name": "seed", "description": { "zh": "随机种子（可选）", "en": "Seed (optional)" , "ru": "Начальное число (необязательно)"}, "type": "number", "required": false },
+        { "name": "file_name", "description": { "zh": "本地保存文件名（不含扩展名）", "en": "Local output filename without extension" , "ru": "Локальное имя выходного файла без расширения"}, "type": "string", "required": false },
+        { "name": "api_base_url", "description": { "zh": "自定义 API Base URL（可选）", "en": "Custom API base URL (optional)" , "ru": "Пользовательский базовый URL API (необязательно)"}, "type": "string", "required": false },
+        { "name": "poll_interval_ms", "description": { "zh": "轮询间隔毫秒数，默认 5000", "en": "Polling interval in ms, default 5000" , "ru": "Интервал опроса в мс, по умолчанию 5000"}, "type": "number", "required": false },
+        { "name": "max_wait_time_ms", "description": { "zh": "最大等待毫秒数，默认 600000", "en": "Maximum wait time in ms, default 600000" , "ru": "Максимальное время ожидания в мс, по умолчанию 600000"}, "type": "number", "required": false }
       ]
     }
   ]
